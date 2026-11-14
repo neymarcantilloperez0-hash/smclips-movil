@@ -24,7 +24,11 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.view.animation.AccelerateDecelerateInterpolator;
+import android.view.animation.Animation;
+import android.view.animation.ScaleAnimation;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -232,6 +236,20 @@ public class MainActivity extends Activity {
         panel.setBackgroundColor(Color.parseColor("#070a14"));
         int pad = dp(28);
         panel.setPadding(pad, pad, pad, pad);
+
+        ImageView logo = new ImageView(this);
+        logo.setImageResource(R.drawable.logo_glyph);
+        logo.setAdjustViewBounds(true);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(150), dp(150));
+        lp.bottomMargin = dp(6);
+        panel.addView(logo, lp);
+        ScaleAnimation pulse = new ScaleAnimation(1f, 1.07f, 1f, 1.07f,
+                Animation.RELATIVE_TO_SELF, 0.5f, Animation.RELATIVE_TO_SELF, 0.5f);
+        pulse.setDuration(1100);
+        pulse.setRepeatCount(Animation.INFINITE);
+        pulse.setRepeatMode(Animation.REVERSE);
+        pulse.setInterpolator(new AccelerateDecelerateInterpolator());
+        logo.startAnimation(pulse);
 
         TextView title = new TextView(this);
         title.setText("SmClips");
