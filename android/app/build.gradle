@@ -1,0 +1,28 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.smclips.movil'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.smclips.movil"
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName "5.0"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+// Sin dependencias externas: solo el framework de Android (así no hay nada que descargar que pueda fallar).
