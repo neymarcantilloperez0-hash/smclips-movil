@@ -18,8 +18,12 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Android SDK
-        uses: android-actions/setup-android@v3
+      # El Android SDK ya viene instalado en ubuntu-latest (ANDROID_HOME); solo aceptamos licencias y aseguramos Android 34.
+      - name: Preparar Android SDK
+        run: |
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" "platforms;android-34" "build-tools;34.0.0"
 
       - name: Gradle
         uses: gradle/actions/setup-gradle@v4
