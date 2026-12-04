@@ -2,6 +2,19 @@ package com.smclips.movil;
 
 import android.app.Activity;
 import android.app.DownloadManager;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.ContentValues;
+import android.content.Context;
+import android.os.Vibrator;
+import android.provider.MediaStore;
+import android.graphics.Typeface;
+import java.io.InputStream;
+import java.io.OutputStream;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -39,15 +52,18 @@ import java.net.URL;
 
 /**
  * SmClips Móvil: muestra la interfaz de SmClips (que corre dentro de Termux, en este mismo celular)
- * y puede encender el servidor de Termux con un toque.
+ * Ya NO enciende Termux solo: igual que la app vieja, tú escribes «smclipsm» en Termux.
+ * Esta app solo espera a que el servidor esté encendido y entonces muestra la interfaz.
  */
 public class MainActivity extends Activity {
 
     // SmClips Móvil usa el puerto 5050 para no chocar con la app de keys (puerto 5000).
     private static final int PORT = 5050;
     private static final String BASE = "http://127.0.0.1:" + PORT + "/";
-    private static final String TERMUX_PERM = "com.termux.permission.RUN_COMMAND";
-    private static final int REQ_PERM = 71;
+    private static final String CMD = "smclipsm";
+    private static final String CH_ID = "smclips_avisos";
+    private static final int REQ_NOTI = 73;
+    private int notiId = 100;
     private static final int REQ_FILE = 72;
 
     private final Handler ui = new Handler(Looper.getMainLooper());
@@ -55,12 +71,11 @@ public class MainActivity extends Activity {
     private WebView web;
     private LinearLayout panel;
     private TextView msg;
-    private Button bStart;
+    private Button bCopy;
     private Button bTermux;
 
     private boolean serverUp = false;
     private boolean pageLoaded = false;
-    private boolean autoTried = false;
     private boolean checking = false;
     private boolean destroyed = false;
     private int downCount = 0;
@@ -183,7 +198,10 @@ public class MainActivity extends Activity {
             }
         });
 
-        web.setDownloadListener((url, ua, cd, mime, len) -> {
+        web.setDownloadListener((url, ua, cd, mime, len) -> startDownload(url, cd, mime));
+    }
+
+    private void startDownload(String url, String cd, String mime) {
             try {
                 String name = URLUtil.guessFileName(url, cd, mime);
                 DownloadManager.Request r = new DownloadManager.Request(Uri.parse(url));
@@ -200,8 +218,7 @@ public class MainActivity extends Activity {
                     Toast.makeText(this, "No pude descargar el archivo.", Toast.LENGTH_LONG).show();
                 }
             }
-        });
-    }
+            }
 
     /** Funciones que la página de SmClips puede llamar (window.SMAndroid). */
     public class Bridge {
@@ -214,6 +231,37 @@ public class MainActivity extends Activity {
                     getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
                 }
             });
+        }
+
+        /** Aviso del sistema (cuando termina un análisis o un render con la app en segundo plano). */
+        @JavascriptInterface
+        public void notifyUser(final String title, final String text) {
+            ui.post(() -> showNoti(title, text));
+        }
+
+        @JavascriptInterface
+        public void vibrate(final long ms) {
+            ui.post(() -> {
+                try {
+                    Vibrator v = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+                    if (v != null) {
+                        v.vibrate(Math.max(10, Math.min(ms, 400)));
+                    }
+                } catch (Exception e) {
+                    // nada
+                }
+            });
+        }
+
+        /** Descarga el clip, lo guarda en Movies/SmClips y abre el menú de compartir. */
+        @JavascriptInterface
+        public void shareFile(final String url, final String title, final String caption) {
+            new Thread(() -> doShare(url, title, caption)).start();
+        }
+
+        @JavascriptInterface
+        public void copyText(final String text) {
+            ui.post(() -> copyToClipboard(text));
         }
 
         @JavascriptInterface
@@ -265,9 +313,22 @@ public class MainActivity extends Activity {
         msg.setPadding(0, dp(14), 0, dp(20));
         panel.addView(msg);
 
-        bStart = makeButton("Encender SmClips", "#2f9bff", Color.WHITE);
-        bStart.setOnClickListener(v -> startTermux(true));
-        panel.addView(bStart);
+        TextView cmd = new TextView(this);
+        cmd.setText(CMD);
+        cmd.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        cmd.setTextColor(Color.parseColor("#5cc8ff"));
+        cmd.setTextSize(22);
+        cmd.setGravity(Gravity.CENTER);
+        cmd.setBackgroundColor(Color.parseColor("#0e1325"));
+        cmd.setPadding(dp(12), dp(14), dp(12), dp(14));
+        panel.addView(cmd, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        bCopy = makeButton("Copiar comando", "#2f9bff", Color.WHITE);
+        bCopy.setOnClickListener(v -> {
+            copyToClipboard(CMD);
+            Toast.makeText(this, "Copiado. Pégalo en Termux y dale Enter.", Toast.LENGTH_LONG).show();
+        });
+        panel.addView(bCopy);
 
         bTermux = makeButton("Abrir Termux", "#131a30", Color.WHITE);
         bTermux.setOnClickListener(v -> openTermux());
@@ -363,17 +424,10 @@ public class MainActivity extends Activity {
         }
         serverUp = false;
         long secs = (System.currentTimeMillis() - since) / 1000;
-        boolean termuxInstalled = termuxInstalled();
-        if (!termuxInstalled) {
+        if (!termuxInstalled()) {
             showPanel("No encuentro Termux. Instálalo desde F-Droid y sigue la guía de SmClips Móvil.");
-        } else if (!autoTried) {
-            autoTried = true;
-            showPanel("Encendiendo SmClips en Termux…");
-            startTermux(false);
-        } else if (secs < 40) {
-            showPanel("Encendiendo SmClips… (" + secs + " s)");
         } else {
-            showPanel("SmClips no responde.\nToca «Encender SmClips». Si nunca lo instalaste, abre Termux y corre:  bash instalar.sh");
+            showPanel("SmClips está apagado.\nAbre Termux y escribe el comando de abajo para encenderlo. Cuando esté listo, esta pantalla se abre sola.");
         }
         if (pageLoaded && !serverUp) {
             pageLoaded = false; // cuando vuelva el servidor, se carga la página otra vez
@@ -398,46 +452,98 @@ public class MainActivity extends Activity {
         startActivity(i);
     }
 
-    private void startTermux(boolean manual) {
-        if (!termuxInstalled()) {
-            Toast.makeText(this, "Termux no está instalado (bájalo de F-Droid).", Toast.LENGTH_LONG).show();
-            return;
-        }
+    private void copyToClipboard(String t) {
         try {
-            if (Build.VERSION.SDK_INT >= 23 && checkSelfPermission(TERMUX_PERM) != PackageManager.PERMISSION_GRANTED) {
-                requestPermissions(new String[]{TERMUX_PERM}, REQ_PERM);
+            ClipboardManager cb = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+            cb.setPrimaryClip(ClipData.newPlainText("SmClips", t));
+        } catch (Exception e) {
+            // nada
+        }
+    }
+
+    // ------------------------------------------------------------------ avisos y compartir
+    private void showNoti(String title, String text) {
+        try {
+            NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+            if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, REQ_NOTI);
                 return;
             }
-            Intent i = new Intent("com.termux.RUN_COMMAND");
-            i.setClassName("com.termux", "com.termux.app.RunCommandService");
-            i.putExtra("com.termux.RUN_COMMAND_PATH", "/data/data/com.termux/files/usr/bin/smclipsm");
-            i.putExtra("com.termux.RUN_COMMAND_ARGUMENTS", new String[]{"servidor"});
-            i.putExtra("com.termux.RUN_COMMAND_WORKDIR", "/data/data/com.termux/files/home");
-            i.putExtra("com.termux.RUN_COMMAND_BACKGROUND", true);
+            Notification.Builder nb;
             if (Build.VERSION.SDK_INT >= 26) {
-                startForegroundService(i);
+                nm.createNotificationChannel(new NotificationChannel(CH_ID, "Avisos de SmClips", NotificationManager.IMPORTANCE_DEFAULT));
+                nb = new Notification.Builder(this, CH_ID);
             } else {
-                startService(i);
+                nb = new Notification.Builder(this);
             }
-            since = System.currentTimeMillis();
-            showPanel("Encendiendo SmClips en Termux…");
-        } catch (SecurityException e) {
-            showPanel("Falta un permiso. Abre Termux y corre:\nbash instalar.sh\n(activa «allow-external-apps») y vuelve a abrir esta app.");
+            Intent open = new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            int fl = Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT : PendingIntent.FLAG_UPDATE_CURRENT;
+            nb.setContentTitle(title == null ? "SmClips" : title).setContentText(text == null ? "" : text)
+                    .setSmallIcon(getApplicationInfo().icon).setAutoCancel(true)
+                    .setContentIntent(PendingIntent.getActivity(this, 0, open, fl));
+            nm.notify(notiId++, nb.build());
         } catch (Exception e) {
-            showPanel("No pude encender Termux solo. Ábrelo y escribe:  smclipsm");
+            // nada
+        }
+    }
+
+    private void toastUi(final String t) {
+        ui.post(() -> Toast.makeText(MainActivity.this, t, Toast.LENGTH_LONG).show());
+    }
+
+    private void doShare(String url, String title, String caption) {
+        try {
+            if (Build.VERSION.SDK_INT < 29) {
+                // Android 9 o menos: se descarga a Descargas y se abre desde ahí
+                final String u = url;
+                ui.post(() -> startDownload(u, "", "video/mp4"));
+                return;
+            }
+            toastUi("Preparando el clip…");
+            HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+            c.setConnectTimeout(4000);
+            c.setReadTimeout(60000);
+            String name = (title == null || title.trim().isEmpty() ? "clip" : title.replaceAll("[^A-Za-z0-9 _-]", "").trim());
+            if (name.isEmpty()) {
+                name = "clip";
+            }
+            name = name + "-" + System.currentTimeMillis() + ".mp4";
+            ContentValues cv = new ContentValues();
+            cv.put(MediaStore.Video.Media.DISPLAY_NAME, name);
+            cv.put(MediaStore.Video.Media.MIME_TYPE, "video/mp4");
+            cv.put(MediaStore.Video.Media.RELATIVE_PATH, "Movies/SmClips");
+            Uri uri = getContentResolver().insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, cv);
+            if (uri == null) {
+                throw new Exception("sin destino");
+            }
+            try (InputStream in = c.getInputStream(); OutputStream out = getContentResolver().openOutputStream(uri)) {
+                byte[] buf = new byte[65536];
+                int n;
+                while ((n = in.read(buf)) > 0) {
+                    out.write(buf, 0, n);
+                }
+            }
+            c.disconnect();
+            final Uri fu = uri;
+            final String cap = caption == null ? "" : caption;
+            ui.post(() -> {
+                copyToClipboard(cap);
+                Intent it = new Intent(Intent.ACTION_SEND);
+                it.setType("video/mp4");
+                it.putExtra(Intent.EXTRA_STREAM, fu);
+                it.putExtra(Intent.EXTRA_TEXT, cap);
+                it.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                startActivity(Intent.createChooser(it, "Compartir clip"));
+                Toast.makeText(MainActivity.this, "Guardado en Películas/SmClips. El texto ya está copiado.", Toast.LENGTH_LONG).show();
+            });
+        } catch (Exception e) {
+            toastUi("No pude compartir el clip: " + e.getMessage());
         }
     }
 
     @Override
     public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
         super.onRequestPermissionsResult(code, perms, res);
-        if (code == REQ_PERM) {
-            if (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED) {
-                startTermux(true);
-            } else {
-                showPanel("Sin ese permiso no puedo encender Termux solo. Ábrelo y escribe:  smclipsm");
-            }
-        }
     }
 
     @Override
