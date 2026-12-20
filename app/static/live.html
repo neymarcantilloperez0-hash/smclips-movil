@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SmClips · TikTok LIVE</title>
+<style>
+:root{--bg:#0b0f17;--card:#141a26;--card2:#1b2332;--line:#263046;--tx:#e8eefc;--mu:#8b97b3;--ac:#38bdf8;--red:#ff4d5e;--ok:#34d399;--warn:#fbbf24}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,sans-serif;padding:0 16px 40px}
+.wrap{max-width:760px;margin:0 auto}header{display:flex;align-items:center;gap:10px;padding:16px 0}
+header a{color:var(--ac);text-decoration:none;font-weight:600}h1{font-size:20px;margin:0;flex:1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
+label{display:block;font-size:12px;color:var(--mu);margin:10px 0 4px}
+input,select{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--tx);font-size:15px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{border:0;border-radius:10px;padding:11px 16px;font-weight:700;font-size:15px;cursor:pointer;background:var(--ac);color:#04121c}
+button.red{background:var(--red);color:#fff}button.sec{background:var(--card2);color:var(--tx);border:1px solid var(--line)}
+.tiny{font-size:12px;color:var(--mu)}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--red);margin-right:6px;animation:p 1.2s infinite}
+@keyframes p{50%{opacity:.25}}.st{font-weight:700}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.parts{margin-top:8px;display:flex;flex-direction:column;gap:6px}.part{display:flex;justify-content:space-between;gap:8px;background:var(--card2);border-radius:10px;padding:8px 10px;font-size:13px}
+.part a{color:var(--ac);font-weight:700;text-decoration:none}pre{white-space:pre-wrap;background:#0006;border-radius:10px;padding:8px;font-size:12px;color:var(--mu);max-height:150px;overflow:auto;margin:8px 0 0}
+.msg{padding:9px 12px;border-radius:10px;font-size:13px;margin-top:10px}.msg.err{background:#ff4d5e22;color:#ffb3bb}.msg.ok{background:#34d39922;color:#a7f3d0}
+</style></head><body><div class="wrap">
+<header><a href="/">← SmClips</a><h1>🔴 TikTok LIVE</h1></header>
+<div class="card">
+  <b>Grabar un directo y sacar clips en vivo</b>
+  <div class="tiny">Pega el link del LIVE (o solo @usuario). SmClips graba por partes y analiza cada parte mientras el directo sigue. Puedes cerrar esta página; no cierres Termux.</div>
+  <label>Link del LIVE, @usuario o enlace directo .m3u8/.flv</label>
+  <input id="url" placeholder="https://www.tiktok.com/@usuario/live   ó   @usuario" autocomplete="off" autocapitalize="off">
+  <div class="g2">
+    <div><label>Cada cuántos minutos analizar</label><select id="seg"><option value="3">3 min (clips más rápido)</option><option value="5" selected>5 min</option><option value="8">8 min</option><option value="12">12 min (más contexto)</option></select></div>
+    <div><label>Calidad de grabación</label><select id="q"><option value="480">480p (ahorra espacio)</option><option value="720" selected>720p</option><option value="best">La mejor</option></select></div>
+  </div>
+  <div class="g2">
+    <div><label>Clips por hora (aprox.)</label><input id="nc" type="number" min="2" max="50" value="20"></div>
+    <div><label>Esperar si aún no está en vivo (min)</label><input id="wait" type="number" min="1" max="240" value="30"></div>
+  </div>
+  <div class="row" style="margin-top:12px"><button id="go">🔴 Empezar a grabar</button><span class="tiny" id="gomsg"></span></div>
+</div>
+<div id="list"></div>
+<div class="tiny" style="text-align:center;margin-top:20px">Sin recodificar: la grabación es copia directa del stream, gasta poca batería. 1 hora a 720p ≈ 1 GB de espacio mientras se analiza.</div>
+</div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const hms=s=>{s=Math.max(0,s|0);return String(s/3600|0).padStart(2,"0")+":"+String(s%3600/60|0).padStart(2,"0")+":"+String(s%60).padStart(2,"0")};
+$("#go").onclick=async()=>{
+  const url=$("#url").value.trim();if(!url){$("#gomsg").textContent="Pega el link o @usuario";return}
+  $("#gomsg").textContent="Conectando…";
+  try{const r=await fetch("/api/live/start",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url,seg_min:+$("#seg").value,quality:$("#q").value,n_clips:+$("#nc").value,wait_min:+$("#wait").value})});
+    const j=await r.json();if(!r.ok)throw new Error(j.error||"Error");$("#gomsg").textContent="✓ Listo, grabando";$("#url").value="";load()}
+  catch(e){$("#gomsg").textContent="";$("#list").insertAdjacentHTML("afterbegin",'<div class="msg err">'+esc(e.message)+'</div>')}};
+async function act(sid,what){try{const r=await fetch("/api/live/"+sid+"/"+what,{method:"POST"});const j=await r.json();if(!r.ok)alert(j.error||"Error")}catch(e){alert(e.message)}load()}
+function card(s){
+  const live=["grabando","esperando","iniciando"].includes(s.status)||(s.stage||"").includes("Grabando")||(s.stage||"").includes("Esperando");
+  const active=!["terminado","error","interrumpida"].includes(s.status);
+  const parts=(s.parts||[]).map(p=>'<div class="part"><span>Parte '+p.k+(p.dur?' · '+hms(p.dur):'')+'</span><span>'+(p.status==="ready"?(p.clips?'<a href="/#job='+esc(p.id)+'">'+p.clips+' clips →</a>':'sin clips'):(p.status==="analizando"?'⏳ analizando…':esc(p.status)))+'</span></div>').join("");
+  return '<div class="card"><div class="row"><div style="flex:1"><div class="st">'+(live&&active?'<span class="dot"></span>':'')+esc(s.name||s.user)+' <span class="tiny">'+esc(s.status)+'</span></div>'
+   +'<div class="tiny">'+esc(s.stage||"")+'</div></div>'
+   +(active?'<button class="red" onclick="act(\''+s.id+'\',\'stop\')">⏹ Detener</button>':'')
+   +(s.resumable?'<button onclick="act(\''+s.id+'\',\'resume\')">▶ Reanudar</button>':'')
+   +(s.job_id&&active?'<button class="sec" onclick="location.href=\'/#job='+esc(s.job_id)+'\'">Ver</button>':'')+'</div>'
+   +'<div class="tiny" style="margin-top:6px">⏱ '+hms(s.rec_seconds||0)+' grabados · '+(s.parts||[]).length+' partes · '+(s.clips_total||0)+' clips</div>'
+   +(s.summary&&!active?'<div class="msg '+(s.error?'err':'ok')+'">'+esc(s.summary)+'</div>':'')
+   +'<div class="parts">'+parts+'</div><details><summary class="tiny">Registro</summary><pre>'+esc((s.log||[]).join("\n"))+'</pre></details></div>'}
+async function load(){try{const j=await (await fetch("/api/live")).json();
+  $("#list").innerHTML=(j.sessions||[]).map(card).join("")||'<div class="tiny" style="text-align:center;margin-top:20px">Todavía no has grabado ningún directo.</div>'}catch(e){}}
+load();setInterval(load,3000);
+</script></body></html>

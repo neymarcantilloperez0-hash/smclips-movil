@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>SmClips</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#070a14">
+<link rel="icon" href="/static/logo.png"><link rel="stylesheet" href="/static/pc.css"><link rel="stylesheet" href="/static/movil.css"><link rel="stylesheet" href="/static/v61.css"><link rel="stylesheet" href="/static/v66.css"><style id="sp-css">
+#sp{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle at 50% 42%,#0d2250 0,#071029 45%,#03050c 100%);transition:opacity .6s ease,transform .6s ease}
+#sp.out{opacity:0;transform:scale(1.05);pointer-events:none}
+#sp .sp-p{position:absolute;inset:0;pointer-events:none}
+#sp .sp-p i{position:absolute;left:var(--x);bottom:-12px;width:var(--s,6px);height:var(--s,6px);border-radius:50%;background:#2f9bff;box-shadow:0 0 12px #2f9bff;opacity:0;animation:spUp 5.5s ease-in var(--d) infinite}
+#sp .sp-c{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding:24px}
+#sp .sp-w{position:relative;width:min(52vw,210px);aspect-ratio:1;display:grid;place-items:center}
+#sp .sp-g{position:absolute;inset:-28%;border-radius:50%;background:radial-gradient(circle,#2f9bff66 0,#2f9bff22 38%,transparent 68%);animation:spGlow 3.6s ease-in-out infinite}
+#sp .sp-r{position:absolute;inset:6%;border-radius:50%;border:2px solid #2f9bff;opacity:0;animation:spRing 3.6s ease-out .8s infinite}
+#sp .sp-r.r2{animation-delay:1.3s}
+#sp .sp-l{position:relative;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 8px 28px #2f9bffaa);animation:spPop 1.6s cubic-bezier(.2,1.2,.4,1) both,spFloat 4.5s ease-in-out 1.6s infinite}
+#sp .sp-t{margin-top:26px;font:900 38px/1 Inter,"Segoe UI",Arial,sans-serif;letter-spacing:-.5px;color:#fff;display:flex}
+#sp .sp-t span{display:inline-block;opacity:0;transform:translateY(22px);animation:spLet .55s cubic-bezier(.2,1.2,.4,1) calc(.45s + var(--i)*.09s) forwards}
+#sp .sp-t span.c{background:linear-gradient(180deg,#5cb8ff,#1d8cff);-webkit-background-clip:text;background-clip:text;color:transparent}
+#sp .sp-s{margin-top:8px;color:#b9c1d9;font:600 14px Inter,"Segoe UI",Arial,sans-serif;opacity:0;animation:spFade .8s ease 1.2s forwards}
+#sp .sp-b{margin-top:24px;width:min(56vw,230px);height:5px;border-radius:9px;background:#ffffff24;overflow:hidden;opacity:0;animation:spFade .6s ease .5s forwards}
+#sp .sp-b i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,#1d8cff,#5cb8ff,#fff);transition:width .12s linear}
+#sp .sp-k{margin-top:18px;color:#7f8aa8;font:500 12px Inter,Arial,sans-serif;opacity:0;animation:spFade .6s ease .7s forwards}
+@keyframes spPop{0%{transform:scale(.3) rotate(-12deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
+@keyframes spFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes spGlow{0%,100%{transform:scale(.9);opacity:.75}50%{transform:scale(1.18);opacity:1}}
+@keyframes spRing{0%{transform:scale(.7);opacity:.7}100%{transform:scale(2.2);opacity:0}}
+@keyframes spLet{to{opacity:1;transform:none}}
+@keyframes spFade{to{opacity:1}}
+@keyframes spBar{to{width:100%}}
+@keyframes spUp{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:.9}100%{transform:translateY(-105vh) scale(1.1);opacity:0}}
+@media (prefers-reduced-motion:reduce){#sp *{animation-duration:.01s!important;animation-delay:0s!important}}
+</style></head>
+<body><div id="sp"><div class="sp-p"><i style="--x:8%;--d:0s"></i><i style="--x:22%;--d:.8s;--s:4px"></i><i style="--x:36%;--d:1.6s;--s:8px"></i><i style="--x:52%;--d:.4s;--s:5px"></i><i style="--x:66%;--d:1.2s;--s:7px"></i><i style="--x:80%;--d:2s;--s:4px"></i><i style="--x:92%;--d:.6s;--s:6px"></i></div>
+<div class="sp-c"><div class="sp-w"><i class="sp-g"></i><i class="sp-r"></i><i class="sp-r r2"></i><img class="sp-l" src="/static/logo_glyph.png" alt="SmClips"></div>
+<div class="sp-t" id="sp-t"></div><div class="sp-s">Tus clips, listos para volverse virales</div><div class="sp-b"><i></i></div><div class="sp-k" id="sp-k">Iniciando…</div></div></div>
+<script>(function(){var sp=document.getElementById("sp");if(!sp)return;var t=document.getElementById("sp-t"),w="SmClips";
+for(var i=0;i<w.length;i++){var s=document.createElement("span");s.textContent=w[i];s.style.setProperty("--i",i);if(i>=2)s.className="c";t.appendChild(s)}
+var done=false,bar=sp.querySelector(".sp-b i"),txt=document.getElementById("sp-k");
+function bye(){if(done)return;done=true;sp.classList.add("out");setTimeout(function(){if(sp.parentNode)sp.parentNode.removeChild(sp);var c=document.getElementById("sp-css");if(c&&c.parentNode)c.parentNode.removeChild(c)},700)}
+/* barra REAL: cada cosa que termina de cargar suma; al llegar al 100 % entra sola */
+var steps={pagina:0,fuentes:0,imagenes:0,datos:0,app:0},W={pagina:25,fuentes:10,imagenes:15,datos:35,app:15},t0=Date.now(),shown=0,msgs={pagina:"Cargando la aplicación…",fuentes:"Preparando el diseño…",imagenes:"Cargando imágenes…",datos:"Conectando con tu servidor…",app:"Armando la pantalla…"};
+function ok(k){steps[k]=1}
+function target(){var t=0,k,last="";for(k in W){t+=W[k]*steps[k];if(!steps[k]&&!last)last=k}return{t:t,last:last}}
+if(document.readyState==="complete")ok("pagina");else window.addEventListener("load",function(){ok("pagina")});
+try{(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(function(){ok("fuentes")},function(){ok("fuentes")})}catch(e){ok("fuentes")}
+var imgs=["/static/logo.png","/static/logo_glyph.png"],left=imgs.length;imgs.forEach(function(u){var im=new Image();im.onload=im.onerror=function(){if(--left<=0)ok("imagenes")};im.src=u});
+var apis=["/api/pc/live/status","/api/pc/v61/style","/api/pc/templates","/api/pc/estilos"],pend=apis.length;
+apis.forEach(function(u){var done1=false,f=function(){if(done1)return;done1=true;if(--pend<=0)ok("datos")};try{fetch(u,{cache:"no-store"}).then(f,f)}catch(e){f()}setTimeout(f,7000)});
+function appReady(){var a=document.getElementById("app");return a&&a.children.length>0&&document.readyState==="complete"}
+(function tick(){
+  var g=target(),now=Date.now()-t0;if(!steps.app&&appReady())ok("app");g=target();
+  var goal=g.t,minT=3200;                              /* nunca más rápido que 2.6 s: se ve cargar */
+  var cap=Math.min(100,now/minT*100);                  /* la barra avanza como mucho a este ritmo */
+  goal=Math.min(goal,cap);
+  shown+=(goal-shown)*0.12+(goal>shown?0.15:0);if(shown>goal)shown=goal;
+  bar.style.width=shown.toFixed(1)+"%";
+  txt.textContent=shown>=99.5?"¡Listo!":(msgs[g.last]||"Cargando…")+" "+Math.floor(shown)+"%";
+  if(shown>=99.5||now>25000){bar.style.width="100%";setTimeout(bye,350);return}
+  requestAnimationFrame(tick)})();
+sp.addEventListener("click",function(){if(shown>=99.5)bye()})})();</script><div id="app" style="display:contents"></div><script src="/static/noemoji.js"></script><script src="/static/lay.js"></script><script src="/static/pc.js"></script><script src="/static/v6.js"></script><script src="/static/v61.js"></script><script src="/static/v64.js"></script><script src="/static/v65.js"></script><script src="/static/v66.js"></script><script src="/static/pc_fx.js"></script><script src="/static/movil.js"></script><script src="/static/notice.js" defer></script><script src="/static/admin.js" defer></script></body></html>

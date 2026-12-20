@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
-    <!-- SmClips corre en el propio celular (Termux): solo se permite http hacia este mismo equipo -->
-    <domain-config cleartextTrafficPermitted="true">
-        <domain includeSubdomains="false">127.0.0.1</domain>
-        <domain includeSubdomains="false">localhost</domain>
-    </domain-config>
+    <!-- Con dominio y HTTPS (recomendado) todo va cifrado. Se permite también http:// para poder entrar por IP:puerto
+         o por Termux (127.0.0.1); si puedes, usa siempre https. -->
+    <base-config cleartextTrafficPermitted="true" />
 </network-security-config>

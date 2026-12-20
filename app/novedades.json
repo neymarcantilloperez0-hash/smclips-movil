@@ -1,0 +1,30 @@
+{
+ "version": "6.6",
+ "title": "Qué hay de nuevo en SmClips 6.6",
+ "items": [
+  {
+   "t": "Panel de cristal líquido",
+   "d": "Barra inferior flotante, campanita arriba a la derecha, botones y avisos de cristal, y efectos suaves que se apagan en Más → Ajustes y estilo."
+  },
+  {
+   "t": "Mis clips",
+   "d": "Más → Mis clips: cuántos clips sacaste hoy, esta semana o este mes, aprobados, descartados, duración y clips por streamer."
+  },
+  {
+   "t": "Aprobados, listos y publicados",
+   "d": "Más → Aprobados: los clips que aprobaste en el maratón salen como «Aprobado · listo para editar», con filtros."
+  },
+  {
+   "t": "Todo se guarda en tu galería",
+   "d": "Los clips que editas o apruebas en el maratón, las compilaciones y los cortes sueltos se guardan solos en DCIM."
+  },
+  {
+   "t": "Dividido igual que la vista previa",
+   "d": "Cámara arriba y gameplay abajo salen como en el editor, sin franja ni fondo borroso."
+  },
+  {
+   "t": "Sin renderizar hasta el maratón",
+   "d": "Ya no se crean borradores solos: los clips se renderizan cuando termina el maratón y solo los aprobados."
+  }
+ ]
+}

@@ -4,6 +4,15 @@ on:
   push:
     branches: [ main, master ]
   workflow_dispatch:        # también se puede lanzar a mano: pestaña Actions -> «Compilar APK» -> Run workflow
+    inputs:
+      server_url:
+        description: 'Dirección del servidor (opcional; vacío = cada usuario la pega en la app)'
+        required: false
+        default: ''
+      pointer_url:
+        description: 'Link RAW de direccion.txt en GitHub (opcional; lo da: smclipsm puntero usuario/repo)'
+        required: false
+        default: ''
 
 jobs:
   build:
@@ -29,6 +38,22 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
+
+      - name: Poner la dirección / puntero del servidor (si los escribiste al lanzar)
+        env:
+          SERVER_URL: ${{ github.event.inputs.server_url }}
+          POINTER_URL: ${{ github.event.inputs.pointer_url }}
+        run: |
+          F=android/app/src/main/res/values/server.xml
+          if [ -n "$SERVER_URL" ] || [ -n "$POINTER_URL" ]; then
+            CUR_S="$(grep -o '<string name="server_url">[^<]*' $F | sed 's/.*>//')"
+            CUR_P="$(grep -o '<string name="pointer_url">[^<]*' $F | sed 's/.*>//')"
+            [ -n "$SERVER_URL" ] && CUR_S="$SERVER_URL"
+            [ -n "$POINTER_URL" ] && CUR_P="$POINTER_URL"
+            CUR_S="${CUR_S//&/&amp;}"; CUR_P="${CUR_P//&/&amp;}"
+            printf '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <string name="server_url">%s</string>\n    <string name="pointer_url">%s</string>\n</resources>\n' "$CUR_S" "$CUR_P" > $F
+          fi
+          cat $F
 
       - name: Compilar el APK
         working-directory: android

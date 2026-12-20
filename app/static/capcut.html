@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#000000"><title>Modo CapCut · SmClips</title>
+<style>
+:root{--bg:#04060d;--p1:#0b1122;--p2:#121a33;--p3:#1b2648;--tx:#fff;--tx2:#9fb0d6;--ac:#2f9bff;--ac2:#5cc8ff;--rd:#ff5d6e;--ln:#1f2b4f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:14px/1.35 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+#ed{position:fixed;inset:0;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+header{display:flex;align-items:center;gap:6px;padding:8px 10px;height:50px}
+header .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:19px;color:var(--tx)}header .ic:disabled{opacity:.3}
+header .ttl{flex:1;text-align:center;font-weight:700;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:15px}
+header .go{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;font-weight:800;border-radius:12px;padding:9px 16px}
+#stage{flex:1;min-height:0;display:flex;gap:8px;align-items:center;justify-content:center;padding:4px 8px}
+.po{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:5px;color:var(--tx2);font-size:11px;text-align:center}#cv2{width:100%;aspect-ratio:16/9;border-radius:10px;border:1px solid var(--ln);background:#000;touch-action:none}.pv{flex:0 0 auto;max-height:calc((100vw - 24px) * .5 * 1.7778)}header .go{white-space:nowrap}
+.pv{position:relative;height:100%;aspect-ratio:9/16;max-width:100%;border-radius:12px;overflow:hidden;background:#000;border:1px solid var(--ln)}
+#cv{width:100%;height:100%;display:block;touch-action:none}
+.tkb{position:absolute;bottom:8px;right:8px;background:#000a;border:1px solid #fff3;border-radius:999px;padding:5px 10px;font-size:12px;font-weight:700}.tkb.on{background:var(--ac);color:#04101f}
+.mode{position:absolute;left:8px;top:8px;display:flex;gap:4px}.mode button{background:#000a;border:1px solid #fff3;border-radius:999px;padding:5px 10px;font-size:12px}.mode button.on{background:#fff;color:#000;font-weight:700}
+.ctl{display:flex;align-items:center;gap:12px;padding:6px 14px;font-variant-numeric:tabular-nums;color:var(--tx2)}
+#play{width:42px;height:42px;border-radius:50%;background:#fff;color:#000;font-size:18px;display:grid;place-items:center}
+#tm b{color:#fff}
+#tl{position:relative;flex:0 0 150px;height:150px;margin:2px 0 4px;background:var(--p1);border-top:1px solid var(--ln);border-bottom:1px solid var(--ln);touch-action:none;overflow:hidden}
+#tl .ruler{position:absolute;left:0;right:0;top:0;height:18px;font-size:10px;color:var(--tx2)}#tl .ruler i{position:absolute;top:0;height:18px;border-left:1px solid var(--ln);padding-left:3px;font-style:normal}
+#tl .strip{position:absolute;left:0;right:0;top:22px;height:54px;display:flex}#tl .strip div{flex:1;background-size:cover;background-position:center;filter:brightness(.5)}
+#tl .sel{position:absolute;top:20px;height:58px;border:2px solid #fff;border-radius:6px;background:#fff1}
+#tl .sel i{position:absolute;top:-2px;bottom:-2px;width:16px;background:#fff;display:grid;place-items:center;color:#000;font-size:10px;font-style:normal}#tl .sel i.l{left:-2px;border-radius:6px 0 0 6px}#tl .sel i.r{right:-2px;border-radius:0 6px 6px 0}
+#tl canvas{position:absolute;left:0;top:82px;width:100%;height:36px}
+#tl .tx{position:absolute;top:122px;height:22px;border-radius:6px;background:#7a3cff55;border:1px solid #7a3cff;font-size:11px;padding:2px 6px;white-space:nowrap;overflow:hidden}
+#tl .zm{position:absolute;top:120px;width:10px;height:10px;background:var(--ac);transform:rotate(45deg);margin-left:-5px}
+#ph{position:absolute;top:0;bottom:0;width:2px;background:#fff;box-shadow:0 0 6px #000;pointer-events:none}#ph:before{content:"";position:absolute;top:0;left:-5px;border:6px solid transparent;border-top-color:#fff}
+#tools{display:flex;gap:2px;overflow-x:auto;padding:6px 6px 10px;scrollbar-width:none}#tools::-webkit-scrollbar{display:none}
+#tools button{flex:0 0 66px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0;font-size:11px;color:var(--tx2);border-radius:10px}#tools button b{font-size:22px;font-weight:400;color:#fff}#tools button.on{color:var(--ac)}
+.sheet{flex:0 0 auto;background:var(--p1);border-top:1px solid var(--ln);max-height:36vh;display:flex;flex-direction:column;padding-bottom:6px}
+.sheet.hide{display:none}#ed.op #tools{display:none}.sh-h{display:flex;align-items:center;justify-content:space-between;padding:8px 16px 2px;font-weight:700}.sh-h button{width:34px;height:34px;border-radius:50%;background:var(--ac);color:#04101f;font-weight:800}
+#sh-b{overflow:auto;padding:6px 16px 16px}
+.lab{display:block;color:var(--tx2);font-size:12px;margin:12px 0 6px}.lab b{color:#fff}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{padding:9px 14px;border-radius:999px;background:var(--p3);border:1px solid transparent}.chip.on{border-color:var(--ac);color:var(--ac);background:#2f9bff1a}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.tile{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 2px;border-radius:12px;background:var(--p2);border:1px solid transparent;font-size:11px;color:var(--tx2);text-align:center}.tile.on{border-color:var(--ac);color:var(--ac)}.tile svg{width:34px;height:60px}
+input[type=range]{width:100%;accent-color:var(--ac)}input[type=text],textarea,select{width:100%;background:var(--p2);color:#fff;border:1px solid var(--ln);border-radius:10px;padding:11px 12px;font:inherit}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.btn{padding:10px 14px;border-radius:10px;background:var(--p3)}.btn.pri{background:var(--ac);color:#04101f;font-weight:700}
+.note{color:var(--tx2);font-size:12px;margin-top:8px}.switch{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--ln)}
+.switch input{width:44px;height:24px;accent-color:var(--ac)}
+#ov{position:fixed;inset:0;background:#000d;z-index:9;display:grid;place-items:center}#ov.hide{display:none}.box{background:var(--p1);border:1px solid var(--ln);border-radius:16px;padding:20px;width:min(86vw,360px);text-align:center}
+.bar{height:8px;background:var(--p3);border-radius:6px;overflow:hidden;margin:12px 0}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ac),var(--ac2))}
+#toast{position:fixed;left:50%;top:60px;transform:translateX(-50%);background:#222;border:1px solid var(--ln);padding:10px 14px;border-radius:12px;z-index:20;display:none;max-width:88vw}
+
+
+body{background:radial-gradient(120% 60% at 50% -10%,#0d1f45 0,#04060d 60%)}
+header .go{box-shadow:0 0 0 1px #2f9bff66,0 6px 22px -6px #2f9bff;letter-spacing:.2px}
+header .magic{height:38px;padding:0 12px;border-radius:12px;background:linear-gradient(135deg,#7a5cff,#2f9bff);font-weight:800;font-size:13px;box-shadow:0 6px 18px -6px #7a5cff}
+.pv{border-color:#2f9bff55;box-shadow:0 0 0 1px #2f9bff22,0 18px 50px -14px #2f9bff88}
+#tools{background:linear-gradient(180deg,transparent,#0b112299);border-top:1px solid var(--ln);padding-top:8px}
+#tools button{flex:0 0 70px;position:relative}#tools button b{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;background:var(--p2);border:1px solid var(--ln);font-size:20px;transition:.15s}
+#tools button.on b,#tools button:active b{background:linear-gradient(135deg,#1573e6,#2f9bff);border-color:#5cc8ff;box-shadow:0 0 18px -4px #2f9bff}
+#tools button.new:after{content:"";position:absolute;top:4px;right:12px;width:8px;height:8px;border-radius:50%;background:#7a5cff;box-shadow:0 0 8px #7a5cff}
+.sheet{border-radius:20px 20px 0 0;border-top:1px solid #2f9bff55;box-shadow:0 -16px 40px -20px #2f9bff}
+.tile .sw{width:100%;aspect-ratio:9/12;border-radius:9px;background:#222 center/cover;overflow:hidden}
+.tile.on{border-color:var(--ac);color:#fff;box-shadow:0 0 14px -5px var(--ac)}
+.pres{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pres button{text-align:left;padding:12px;border-radius:14px;background:var(--p2);border:1px solid var(--ln)}
+.pres button b{display:block;font-size:14px}.pres button small{display:block;color:var(--tx2);font-size:11px;margin-top:3px;line-height:1.3}.pres button.hot{background:linear-gradient(135deg,#1c2d66,#3b2a7a);border-color:#7a5cff}
+.sub2{font-size:11px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--ac2);margin:14px 0 6px}
+#tl .lbl{position:absolute;left:4px;font-size:9px;color:#fff9;z-index:2;pointer-events:none;text-shadow:0 0 3px #000}
+
+#rf{position:fixed;inset:0;z-index:60;background:radial-gradient(120% 50% at 50% -10%,#0d1f45 0,#04060d 62%);display:none;flex-direction:column;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);touch-action:none;user-select:none;-webkit-user-select:none}
+#rf.on{display:flex}#rf header{display:flex;align-items:center;gap:8px;padding:8px 10px}#rf header b{flex:1;text-align:center;font-size:16px}
+#rf .rfstage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:6px 12px}
+#rfw{position:relative;display:inline-block;max-width:100%;max-height:100%;line-height:0;border-radius:12px;border:1px solid #2f9bff55;box-shadow:0 0 0 1px #2f9bff22,0 16px 40px -14px #2f9bffaa}
+#rfi{display:block;max-width:100%;max-height:42vh;background:#000;border-radius:11px}
+.rfb{position:absolute;border:2px solid;border-radius:6px;touch-action:none}.rfb.cam{border-color:#2f9bff;background:#2f9bff22;box-shadow:0 0 0 9999px #0008}.rfb.game{border-color:#3ddc84;background:#3ddc8414;border-style:dashed}
+.rfb.cam{box-shadow:none}.rfb span.t{position:absolute;left:4px;top:3px;font:800 10px system-ui;line-height:1;padding:3px 6px;border-radius:99px;color:#fff;background:#2f9bff}.rfb.game span.t{background:#1f9d5a;left:auto;right:4px}
+.rfb i{position:absolute;width:26px;height:26px;margin:-13px;border-radius:50%;background:#fff;border:3px solid #2f9bff;box-shadow:0 2px 8px #000a}.rfb.game i{border-color:#3ddc84}
+.rfb i.nw{left:0;top:0}.rfb i.ne{left:100%;top:0}.rfb i.sw{left:0;top:100%}.rfb i.se{left:100%;top:100%}
+#rf .rfrow{display:flex;gap:12px;padding:6px 12px 4px;align-items:flex-start}#rfp{flex:0 0 auto;width:96px;height:171px;border-radius:12px;background:#000;border:1px solid #2f9bff55;box-shadow:0 8px 24px -10px #2f9bff}
+#rf .rfside{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}#rfscan{background:linear-gradient(135deg,#7a5cff,#2f9bff);color:#fff;font-weight:800;border-radius:13px;padding:11px;box-shadow:0 6px 18px -6px #7a5cff}
+#rfmsg{font-size:12px;color:var(--tx2);min-height:16px;line-height:1.35}.rfc{display:flex;gap:6px;flex-wrap:wrap}.rfc button{padding:7px 10px;border-radius:99px;background:var(--p2);border:1px solid var(--ln);font-size:12px;font-weight:700}.rfc button.on{border-color:var(--ac);background:#2f9bff26;box-shadow:0 0 12px -4px var(--ac)}
+#rf .rfbot{padding:6px 12px 10px;display:grid;gap:8px}#rf .rfbot .row{gap:6px;flex-wrap:wrap}
+
+/* v6.3 */
+header .ic svg,#play svg,#sh-x svg,#rfx svg{display:block}header .magic{display:flex;align-items:center;gap:6px}
+#play{color:#000}
+#tools button b svg{display:block}
+.tlb{display:flex;align-items:center;gap:6px;padding:0 12px 4px;color:var(--tx2);font-size:11px}
+.tlb button{height:28px;min-width:32px;padding:0 8px;border-radius:9px;background:var(--p2);border:1px solid var(--ln);display:grid;place-items:center;color:#fff;font-size:11px;font-weight:700}
+.tlb button:active{background:var(--p3)}.tlb .sp{flex:1}.tlb span#tlsp{font-variant-numeric:tabular-nums}
+#strip.stale{opacity:.45}
+#tl .ruler{cursor:grab}
+.em{width:1.15em;height:1.15em;vertical-align:-.2em;display:inline-block}
+.tprev{margin:10px 0 0;padding:10px;border-radius:12px;background:repeating-conic-gradient(#10172e 0 25%,#0b1122 0 50%) 0 0/16px 16px;border:1px solid var(--ln);text-align:center;min-height:44px}
+.tprev img{max-width:100%;max-height:150px;display:inline-block}
+.wchips{display:flex;gap:6px;flex-wrap:wrap}.wchip{padding:7px 11px;border-radius:9px;background:var(--p3);font-weight:800;letter-spacing:.3px;border:1px solid transparent;font-size:13px}
+.wchip.on{background:#ff5d6e26;border-color:var(--rd);color:#ff8a97}.wchips.off .wchip{opacity:.4}
+.emo{display:flex;gap:4px;flex-wrap:wrap}.emo button{width:38px;height:38px;border-radius:10px;background:var(--p2);border:1px solid var(--ln);display:grid;place-items:center}.emo img{width:24px;height:24px}
+.ovcur,.ovlib{display:flex;gap:8px;flex-wrap:wrap}
+.ovt{position:relative;width:64px;height:64px;border-radius:12px;background:#0d1426 center/contain no-repeat;border:1px solid var(--ln);display:grid;place-items:center;color:var(--tx2);font-size:10px;font-weight:700}
+.ovt.on{border-color:var(--ac);box-shadow:0 0 14px -4px var(--ac)}
+.ovt.up{flex-direction:column;gap:3px;border-style:dashed;color:var(--ac2)}
+.ovl{position:relative}.ovdel{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;background:#1b2648;border:1px solid var(--ln);display:grid;place-items:center;color:#ff8a97}
+.chip svg,.btn svg{vertical-align:-4px;margin-right:4px}
+.btn.rowic{display:inline-flex;align-items:center;gap:6px}
+</style></head><body>
+<div id="ed">
+  <header><button class="ic" id="back" title="Volver"></button><div class="ttl" id="ttl">Modo CapCut</div>
+    <button class="magic" id="magic" title="Estilo CapCut con un toque"></button><button class="ic" id="undo" title="Deshacer"></button><button class="ic" id="redo" title="Rehacer"></button><button class="go" id="exp">Exportar</button></header>
+  <div id="stage"><div class="po"><canvas id="cv2" width="640" height="360"></canvas><span>Original · arrastra el cuadro azul para marcar tu cámara</span></div><div class="pv"><canvas id="cv" width="540" height="960"></canvas>
+    <button class="tkb" id="tkb">TikTok</button></div></div>
+  <div class="ctl"><button id="play"></button><span id="tm"><b>0:00</b> / 0:00</span><span style="flex:1"></span><span id="dur"></span></div>
+  <div class="tlb"><button id="tl-l" title="Ver más atrás"></button><button id="tl-r" title="Ver más adelante"></button><button id="tl-o" title="Alejar"></button><button id="tl-i" title="Acercar"></button><button id="tl-c" title="Volver al clip">Ir al clip</button><span class="sp"></span><span id="tlsp"></span></div>
+  <div id="tl"><div class="ruler" id="ruler"></div><div class="strip" id="strip"></div><div class="sel" id="sel"><i class="l">‖</i><i class="r">‖</i></div><canvas id="wv"></canvas><div class="tx" id="txb"></div><div id="zms"></div><div id="ph"></div></div>
+  <nav id="tools"></nav>
+  <div class="sheet hide" id="sheet"><div class="sh-h"><b id="sh-t"></b><button id="sh-x"></button></div><div id="sh-b"></div></div>
+</div>
+
+<div id="ov" class="hide"><div class="box" id="ovb"></div></div><div id="toast"></div>
+<video id="vid" playsinline preload="auto" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none"></video>
+<script src="/static/lay.js"></script>
+<div id="rf"><header><button class="ic" id="rfx"></button><b>Reencuadre inteligente</b><button class="go" id="rfok">Aplicar</button></header>
+<div class="rfstage"><div id="rfw"><img id="rfi" alt=""><div class="rfb game" id="rfg"><span class="t">GAMEPLAY</span><i class="nw" data-h="nw"></i><i class="ne" data-h="ne"></i><i class="sw" data-h="sw"></i><i class="se" data-h="se"></i></div><div class="rfb cam" id="rfc"><span class="t">CÁMARA</span><i class="nw" data-h="nw"></i><i class="ne" data-h="ne"></i><i class="sw" data-h="sw"></i><i class="se" data-h="se"></i></div></div></div>
+<div class="rfrow"><canvas id="rfp" width="192" height="342"></canvas><div class="rfside"><button class="btn" id="rfscan">Escanear toda la pantalla</button><div id="rfmsg">Mueve los marcos con el dedo: azul = tu cámara, verde = el gameplay.</div><div class="rfc" id="rfcands"></div></div></div>
+<div class="rfbot"><input type="range" id="rft" style="width:100%"><div class="note" style="margin:0">Mueve la barra para ver otro momento del clip.</div>
+<div class="row"><button class="btn" id="rfga">Gameplay = toda la pantalla</button><button class="btn" id="rfrs">Deshacer cambios</button></div>
+<div class="row" id="rflay"></div>
+<label class="switch" style="margin:0"><span>Aplicar a todo el stream<br><small style="color:var(--tx2)">Los demás clips de este directo usan este encuadre</small></span><input type="checkbox" id="rfjob"></label></div></div>
+<script>
+"use strict";
+const Q = new URLSearchParams(location.search), JID = Q.get("j"), CI = +Q.get("i"), RET = Q.get("ret") || "", MAR = Q.get("mar") === "1";
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const fmt = s => { s = Math.max(0, +s || 0); const m = Math.floor(s / 60), x = s - m * 60; return m + ":" + (x < 10 ? "0" : "") + x.toFixed(1) };
+const clampN = (v, a, b) => Math.max(a, Math.min(b, v));
+
+// ---------------------------------------------------------------- iconos de línea (sin emojis de Android)
+const IP = {
+  cut: '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/>',
+  sty: '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
+  rf: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
+  caps: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 11h4M13 11h4M7 15h7"/>',
+  filt: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/>',
+  fx: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+  spd: '<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/><circle cx="12" cy="17" r="1"/>',
+  text: '<path d="M5 7V4h14v3M12 4v16M9 20h6"/>',
+  audio: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+  fmt: '<rect x="6.5" y="3" width="11" height="18" rx="2"/>',
+  bg: '<path d="M12 3 3 8l9 5 9-5z"/><path d="m3 13 9 5 9-5"/>',
+  frame: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
+  zoom: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4M8 11h6M11 8v6"/>',
+  voice: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+  rhythm: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',
+  brand: '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/>',
+  ov: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>',
+  back: '<path d="m15 5-7 7 7 7"/>', undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>', redo: '<path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/>',
+  play: '<path d="M7 4v16l13-8z" fill="currentColor"/>', pause: '<path d="M7 4h3.5v16H7zM13.5 4H17v16h-3.5z" fill="currentColor"/>',
+  check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>', x: '<path d="M5 5l14 14M19 5 5 19"/>', plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>',
+  left: '<path d="m14 6-6 6 6 6"/>', right: '<path d="m10 6 6 6-6 6"/>', up: '<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>', trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>', list: '<path d="M4 7h16M4 12h16M4 17h10"/>'
+};
+const ico = (k, s = 22) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IP[k] || ""}</svg>`;
+const EMO_RE = /(?:\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}]{2})(?:[️‍\u{1F3FB}-\u{1F3FF}]|\p{Extended_Pictographic})*/gu;
+const twe = s => esc(s).replace(EMO_RE, m => `<img class="em" alt="" src="/api/emoji?c=${encodeURIComponent(m)}" onerror="this.style.display='none'">`);
+const wclean = w => String(w).replace(EMO_RE, "").replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9]/g, "").slice(0, 30).toLowerCase();
+function initIcons() {
+  $("#back").innerHTML = ico("back", 22); $("#undo").innerHTML = ico("undo", 20); $("#redo").innerHTML = ico("redo", 20); $("#magic").innerHTML = ico("sty", 16) + "Magia"; $("#sh-x").innerHTML = ico("check", 18); $("#rfx").innerHTML = ico("x", 20);
+  $("#play").innerHTML = ico("play", 20); $("#tl-l").innerHTML = ico("left", 16); $("#tl-r").innerHTML = ico("right", 16); $("#tl-o").innerHTML = ico("minus", 16); $("#tl-i").innerHTML = ico("plus", 16);
+}
+function toast(m, ms = 3000) { const t = $("#toast"); t.textContent = m; t.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(() => t.style.display = "none", ms) }
+async function api(u, o = {}) {
+  if (o.json !== undefined) { o.method = "POST"; o.headers = { "Content-Type": "application/json" }; o.body = JSON.stringify(o.json) }
+  const r = await fetch(u, o); let d = null; try { d = await r.json() } catch (e) {}
+  if (!r.ok) throw new Error((d && d.error) || ("Error " + r.status)); return d;
+}
+let job, c0, E, hist = [], hi = 0, T0 = 0, T1 = 60, total = 3600, tool = "", viewOrig = false, tk = false, peaks = [], zpk = [], alive = true, dirty = false;
+const vid = $("#vid"), cv = $("#cv"), cx = cv.getContext("2d"), cv2 = $("#cv2"), cx2 = cv2.getContext("2d"), tl = $("#tl");
+const LAYS = [["", "Auto"], ["split", "Dividido"], ["flotante", "Flotante"], ["card", "Tarjeta"], ["soloblur", "Solo cámara"], ["solo", "Redondeado"], ["fill", "Completo"], ["game", "Gameplay"], ["horizontal", "Horizontal"]];
+const BG = [["blur", "Desenfocado"], ["black", "Negro"], ["color", "Color"], ["none", "Transparente"]];
+const mini = l => { const r = (x, y, w, h, c, rx) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx || 0}" fill="${c}"/>`, a = "#3a8bff", b = "#2f9bff", d = "#555";
+  const g = { "": `<text x="18" y="36" fill="#fff" font-size="16" text-anchor="middle">A</text>`, split: r(0, 0, 36, 24, b) + r(0, 24, 36, 40, a), flotante: r(0, 0, 36, 64, d) + r(3, 15, 30, 41, a) + r(5, 6, 26, 16, b, 4),
+    card: r(0, 0, 36, 64, a) + r(7, 5, 22, 18, b, 4), soloblur: r(0, 0, 36, 64, d) + r(0, 13, 36, 38, b), solo: r(0, 0, 36, 64, d) + r(1, 13, 34, 38, b, 4), fill: r(0, 0, 36, 64, b), game: r(0, 0, 36, 64, a), horizontal: r(0, 0, 36, 64, "#111") + r(0, 24, 36, 16, a) };
+  return `<svg viewBox="0 0 36 64"><rect width="36" height="64" rx="4" fill="#0d0d12" stroke="#333"/>${g[l] || ""}</svg>` };
+// ---------------------------------------------------------------- arranque
+async function boot() {
+  if (!JID || isNaN(CI)) { document.body.innerHTML = "<p style='padding:20px'>Falta el clip. Vuelve a la app.</p>"; return }
+  job = await api("/api/job/" + JID); c0 = job.clips.find(c => c.i === CI);
+  if (!c0) { document.body.innerHTML = "<p style='padding:20px'>No encuentro ese clip.</p>"; return }
+  const S = job.settings || {}, fc = job.facecam && typeof job.facecam === "object" ? job.facecam : null;
+  total = (job.meta && job.meta.duration) || 3600;
+  E = { start: c0.start, end: c0.end, title: c0.title || "", layout: c0.layout || "", cx: c0.cx == null ? .5 : c0.cx, cy: c0.cy == null ? .5 : c0.cy, zoom: c0.zoom || 1, title_on: c0.title_on !== false, title_y: c0.title_y == null ? null : c0.title_y, ov: JSON.parse(JSON.stringify(c0.overlays || [])), title_hl: Array.isArray(c0.title_hl) ? c0.title_hl.slice(0, 8) : [], title_red: c0.title_red != null ? !!c0.title_red : S.title_red !== false, title_style: c0.title_style || S.title_style || "lines",
+    cam: c0.cam || (fc && fc.w ? { x: fc.x, y: fc.y, w: fc.w, h: fc.h } : { x: .68, y: .58, w: .3, h: .38 }), game: c0.game || job.gamerect || null,
+    fl: c0.fl || null, filter: c0.filter || "none", transition: c0.transition || "none", captions: c0.captions != null ? !!c0.captions : !!S.captions, cap_style: c0.cap_style || S.caption_style || "karaoke",
+    loop_fade: c0.loop_fade != null ? !!c0.loop_fade : !!S.loop_fade, follow_face: c0.follow_face != null ? !!c0.follow_face : !!S.follow_face, hook_first: !!c0.hook_first, sfx_auto: !!c0.sfx_auto, progress_bar: c0.progress_bar != null ? !!c0.progress_bar : !!S.progress_bar, outro: true, lbg: Object.assign({ mode: "blur", color: "000000", blur: 30 }, c0.lbg || {}), dyn_zoom: c0.dyn_zoom || 0,
+    cut_silence: c0.cut_silence == null ? !!S.cut_silence : !!c0.cut_silence, music: S.music || "", mvol: S.music_volume != null ? S.music_volume : .18,
+    vs: { enhance_speech: !!S.enhance_speech, normalize: S.normalize !== false, speed: S.speed || 1, mute_profanity: !!S.mute_profanity, profanity_sound: S.profanity_sound || "mute", tts_text: "", tts_voice: S.tts_voice || "nova" } };
+  if (E.layout === "solonegro") { E.layout = "soloblur"; E.lbg.mode = "black" }
+  T0 = Math.max(0, E.start - 45); T1 = Math.min(total, E.end + 45); hist = [JSON.stringify(E)];
+  vid.src = "/vod/" + JID; vid.onloadedmetadata = () => seek(E.start);
+  $("#ttl").textContent = "Clip " + (job.clips.findIndex(c => c.i === CI) + 1) + (E.title ? " · " + E.title : "");
+  initIcons(); buildTools(); buildTimeline(); loadWave(); paintAll(); loop();
+  
+  setTimeout(() => api("/api/warm/" + JID + "/" + CI, { method: "POST" }).catch(() => {}), 500);
+}
+function snap() { const s = JSON.stringify(E); if (s === hist[hi]) return; hist = hist.slice(0, hi + 1); hist.push(s); hi = hist.length - 1; dirty = true; paintAll() }
+function restore(s) { E = JSON.parse(s); OVSEL = -1; dirty = true; paintAll(); if (tool) openTool(tool) }
+$("#undo").onclick = () => { if (hi > 0) { hi--; restore(hist[hi]) } }; $("#redo").onclick = () => { if (hi < hist.length - 1) { hi++; restore(hist[hi]) } };
+$("#back").onclick = () => { if (dirty && !confirm("Hay cambios sin guardar. ¿Salir?")) return; location.href = RET || ("/?job=" + encodeURIComponent(JID)) };
+// ---------------------------------------------------------------- reproducción y vista
+const seek = t => { try { vid.currentTime = clampN(t, 0, total) } catch (e) {} };
+$("#play").onclick = () => { if (vid.paused) { if (vid.currentTime < E.start || vid.currentTime >= E.end) seek(E.start); vid.play() } else vid.pause() };
+vid.onplay = vid.onpause = () => $("#play").innerHTML = ico(vid.paused ? "play" : "pause", 20);
+vid.ontimeupdate = () => { if (!vid.paused && vid.currentTime >= E.end) seek(E.start) };
+const badgeless = () => ({ layout: E.layout || "fill", cam: E.cam, game: E.game, cx: E.cx, cy: E.cy, zoom: E.zoom, split_pct: (job.settings && job.settings.split_pct) || 38, cam_order: (job.settings && job.settings.cam_order) || "top", fl: E.fl, lbg: E.lbg, badge: "" });
+function titleY() { if (E.title_y != null) return E.title_y; const L = E.layout; if (L === "flotante") return Math.max(.045, LAY.flOf({ fl: E.fl }).cam.y / 2); if (L === "split") return (job.settings && job.settings.cam_order) === "bottom" ? 1 - ((job.settings.split_pct || 38) / 100) : (((job.settings && job.settings.split_pct) || 38) / 100); if (L === "card") return .46; if (L === "solo" || L === "soloblur") return .12; return .16 }
+const TIMG = {};
+const titleUrl = () => "/api/title_png?text=" + encodeURIComponent(E.title) + "&style=" + E.title_style + "&hl=" + encodeURIComponent((E.title_hl || []).join(",")) + "&red=" + (E.title_red ? 1 : 0);
+function titleImg() { const u = titleUrl(); let i = TIMG[u]; if (!i) { i = TIMG[u] = new Image(); i.onerror = () => { i._bad = true }; i.src = u; const ks = Object.keys(TIMG); if (ks.length > 30) delete TIMG[ks[0]] } return i }
+function drawTitle() {
+  if (!E.title_on || !E.title) return; const W = cv.width, H = cv.height, im = titleImg();
+  if (im.complete && im.naturalWidth) { const k = W / 1080, w = im.naturalWidth * k, h = im.naturalHeight * k; cx.drawImage(im, (W - w) / 2, clampN(titleY() * H - h / 2, 4, H - h - 4), w, h); return }
+  if (!im._bad && !im.complete) return;
+  const fs = W * .066; cx.save(); cx.font = `800 ${fs}px system-ui,sans-serif`; cx.textAlign = "center"; cx.textBaseline = "middle";
+  const words = E.title.replace(EMO_RE, "").toUpperCase().split(/\s+/), lines = []; let cur = ""; words.forEach(w => { const t = cur ? cur + " " + w : w; if (cx.measureText(t).width > W * .86 && cur) { lines.push(cur); cur = w } else cur = t }); if (cur) lines.push(cur);
+  const lh = fs * 1.25, y0 = titleY() * H - (lines.length - 1) * lh / 2; lines.slice(0, 3).forEach((ln, k) => { const w = cx.measureText(ln).width + fs * .7, y = y0 + k * lh; cx.fillStyle = "#fff"; cx.beginPath(); cx.roundRect ? cx.roundRect(W / 2 - w / 2, y - lh / 2 + 2, w, lh - 4, 10) : cx.rect(W / 2 - w / 2, y - lh / 2 + 2, w, lh - 4); cx.fill(); cx.fillStyle = "#111"; cx.fillText(ln, W / 2, y) }); cx.restore();
+}
+function drawOriginal() {
+  const W = cv2.width, H = cv2.height, vw = vid.videoWidth || 1920, vh = vid.videoHeight || 1080; let w = W, h = W * vh / vw; if (h > H) { h = H; w = H * vw / vh } const x0 = (W - w) / 2, y0 = (H - h) / 2; cx2.fillStyle = "#000"; cx2.fillRect(0, 0, W, H); try { cx2.drawImage(vid, x0, y0, w, h) } catch (e) {}
+  const r = E.cam; cx2.save(); cx2.strokeStyle = "#3a8bff"; cx2.lineWidth = 3; cx2.setLineDash([12, 7]); cx2.strokeRect(x0 + r.x * w, y0 + r.y * h, r.w * w, r.h * h); cx2.fillStyle = "#3a8bff"; cx2.setLineDash([]); cx2.fillRect(x0 + (r.x + r.w) * w - 16, y0 + (r.y + r.h) * h - 16, 22, 22); cx2.restore();
+  cv2._o = { x0, y0, w, h }
+}
+cv2.onpointerdown = ev => {
+  const o = cv2._o, rc = cv2.getBoundingClientRect(); if (!o) return; const nx = ((ev.clientX - rc.left) / rc.width * cv2.width - o.x0) / o.w, ny = ((ev.clientY - rc.top) / rc.height * cv2.height - o.y0) / o.h, b = E.cam;
+  if (!(nx >= b.x - .02 && nx <= b.x + b.w + .02 && ny >= b.y - .02 && ny <= b.y + b.h + .02)) return; ev.preventDefault(); cv2.setPointerCapture(ev.pointerId);
+  const h = nx > b.x + b.w - .08 && ny > b.y + b.h - .1, b0 = { ...b }, sx = ev.clientX, sy = ev.clientY;
+  cv2.onpointermove = e => { const dx = (e.clientX - sx) / rc.width * cv2.width / o.w, dy = (e.clientY - sy) / rc.height * cv2.height / o.h; if (h) { b.w = clampN(b0.w + dx, .08, 1 - b.x); b.h = clampN(b0.h + dy, .05, 1 - b.y) } else { b.x = clampN(b0.x + dx, 0, 1 - b.w); b.y = clampN(b0.y + dy, 0, 1 - b.h) } };
+  cv2.onpointerup = () => { cv2.onpointermove = cv2.onpointerup = null; snap() }
+};
+const FILTCSS = { none: "none", cinematic: "contrast(1.12) saturate(.86) brightness(.985)", vivid: "contrast(1.08) saturate(1.32) brightness(1.01)", mono: "grayscale(1)", warm: "sepia(.28) saturate(1.1)", cool: "hue-rotate(12deg) saturate(1.05) brightness(1.02)", vintage: "contrast(.94) saturate(.72) brightness(1.025) sepia(.18)", dramatic: "contrast(1.24) saturate(1.12) brightness(.975)" };
+const FILTN = [["none", "Sin filtro"], ["vivid", "Vivo"], ["cinematic", "Cine"], ["dramatic", "Drama"], ["warm", "Cálido"], ["cool", "Frío"], ["vintage", "Vintage"], ["mono", "B/N"]];
+function capNow(t) { const L = c0.cap_lines || []; for (const x of L) { if (t >= x[0] && t <= x[1]) return x[2] } return L.length ? "" : null }
+function drawFxPrev() {
+  const W = cv.width, H = cv.height, t = Math.max(0, (vid.currentTime || E.start) - E.start), dur = Math.max(1, E.end - E.start);
+  if (E.captions) { let tx = capNow(t); if (tx === null) tx = t < 2.5 ? "Aquí van tus subtítulos" : ""; if (tx) { const fs = W * .07; cx.save(); cx.font = `900 ${fs}px system-ui,sans-serif`; cx.textAlign = "center"; cx.textBaseline = "middle"; cx.lineJoin = "round"; cx.lineWidth = fs * .22; cx.strokeStyle = "#000"; const y = H * .68, w = tx.toUpperCase(); cx.strokeText(w, W / 2, y); cx.fillStyle = E.cap_style === "karaoke" ? "#ffe600" : "#fff"; cx.fillText(w, W / 2, y); cx.restore() } }
+  if (E.progress_bar) { cx.fillStyle = "#2f9bff"; cx.fillRect(0, H - 10, W * Math.min(1, t / dur), 10) }
+  if (E.transition === "fade") { const a = Math.max(1 - t / .35, (t - (dur - .4)) / .4, 0); if (a > 0) { cx.fillStyle = `rgba(0,0,0,${Math.min(1, a)})`; cx.fillRect(0, 0, W, H) } }
+  if (E.transition === "flash" && t < .12) { cx.fillStyle = "rgba(255,255,255,.55)"; cx.fillRect(0, 0, W, H) }
+}
+function draw() {
+  if (vid.readyState < 2) return;
+  drawOriginal();
+  try { cx.filter = FILTCSS[E.filter] || "none"; LAY.draw(cx, cv.width, cv.height, vid, badgeless()); cx.filter = "none"; drawOv(); drawTitle(); drawFxPrev(); if (tk) LAY.tiktok(cx, cv.width, cv.height, { user: (job.streamer_name || job.label || "tu_canal").replace(/\s+/g, "").toLowerCase(), caption: E.title }) } catch (e) {}
+}
+function loop() { if (!alive) return; draw(); movePh(); requestAnimationFrame(loop) }
+$("#tkb").onclick = () => { tk = !tk; $("#tkb").classList.toggle("on", tk) };
+// arrastrar cajas: cámara (modo original) o cámara/gameplay del layout flotante
+cv.onpointerdown = ev => {
+  const r = cv.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width, y = (ev.clientY - r.top) / r.height; let tgt = null, o;
+  if (tool === "ov" && !viewOrig && ovDrag(ev, r, x, y)) return;
+  if (viewOrig && cv._org) { const oy = cv._org.y0 / cv.height, oh = cv._org.h / cv.height, b = E.cam, nx = x, ny = (y - oy) / oh; if (nx >= b.x && nx <= b.x + b.w && ny >= b.y && ny <= b.y + b.h) tgt = { b, h: nx > b.x + b.w - .06 && ny > b.y + b.h - .08, sy: oh, mode: "o" } }
+  else if (E.layout === "flotante") { const hh = LAY.hit(badgeless(), cv.width, cv.height, x * cv.width, y * cv.height); if (hh) { E.fl = LAY.flOf({ fl: E.fl }); tgt = { b: E.fl[hh.k], h: hh.handle, sy: 1, mode: "f" } } }
+  if (!tgt) return; ev.preventDefault(); cv.setPointerCapture(ev.pointerId); o = { ...tgt.b }; const sx = ev.clientX, sy = ev.clientY;
+  cv.onpointermove = e => { const dx = (e.clientX - sx) / r.width, dy = (e.clientY - sy) / r.height / tgt.sy, b = tgt.b;
+    if (tgt.h) { b.w = clampN(o.w + dx, .08, 1 - b.x); b.h = clampN(o.h + dy, .05, 1 - b.y) } else { b.x = clampN(o.x + dx, 0, 1 - b.w); b.y = clampN(o.y + dy, 0, 1 - b.h) } };
+  cv.onpointerup = () => { cv.onpointermove = cv.onpointerup = null; snap() };
+};
+// ---------------------------------------------------------------- línea de tiempo (se mueve sola al arrastrar los bordes)
+const X = t => (t - T0) / (T1 - T0) * tl.clientWidth, TT = x => T0 + x / tl.clientWidth * (T1 - T0);
+const clock = t => { t = Math.max(0, Math.floor(t)); const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), x = t % 60; return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(x).padStart(2, "0") };
+function buildRuler() {
+  const span = T1 - T0, steps = [5, 10, 15, 30, 60, 120, 300, 600, 900, 1800], step = steps.find(v => span / v <= 7) || 3600; let h = "";
+  for (let t = Math.ceil(T0 / step) * step; t < T1; t += step) h += `<i style="left:${X(t)}px">${clock(t)}</i>`; $("#ruler").innerHTML = h;
+  $("#tlsp").textContent = "Ves " + (span >= 120 ? Math.round(span / 60) + " min" : Math.round(span) + " s") + " · " + clock(T0) + " – " + clock(T1);
+}
+function buildStrip() { let s = ""; for (let k = 0; k < 8; k++) { const t = T0 + (T1 - T0) * (k + .5) / 8; s += `<div style="background-image:url('/api/frame/${JID}/${Math.round(t)}')"></div>` } $("#strip").innerHTML = s; $("#strip").classList.remove("stale") }
+function buildTimeline() { const W = tl.clientWidth; buildRuler(); buildStrip(); const wv = $("#wv"); wv.width = W * 2; wv.height = 72 }
+async function loadWave() { const a = T0, b = T1; try { const r = await api(`/api/cazador/wave/${JID}?a=${a}&b=${b}&n=220`); if (a !== T0 || b !== T1) return; peaks = r.peaks || []; drawWave() } catch (e) {} }
+function drawWave() {
+  const wv = $("#wv"), g = wv.getContext("2d"), W = wv.width, H = wv.height; g.clearRect(0, 0, W, H); const n = peaks.length; if (!n) return; const a = X(E.start) * 2, b = X(E.end) * 2;
+  for (let k = 0; k < n; k++) { const x = k / n * W, h = Math.max(2, peaks[k] * H * .9); g.fillStyle = (x >= a && x <= b) ? "#2f9bff" : "#2f9bff55"; g.fillRect(x, (H - h) / 2, Math.max(2, W / n - 1), h) }
+}
+function paintTl() {
+  const a = X(E.start), b = X(E.end), s = $("#sel"); s.style.left = a + "px"; s.style.width = Math.max(30, b - a) + "px";
+  const tx = $("#txb"); tx.style.left = a + "px"; tx.style.width = Math.max(30, b - a) + "px"; tx.textContent = E.title_on && E.title ? "T  " + E.title : ""; tx.style.display = E.title_on && E.title ? "block" : "none";
+  $("#zms").innerHTML = E.dyn_zoom ? zpk.map(t => `<div class="zm" style="left:${X(t)}px"></div>`).join("") : ""; drawWave();
+  $("#dur").textContent = "Clip " + fmt(E.end - E.start) + " s";
+}
+// mover la ventana de la línea de tiempo (sin cambiar cuánto ves); las miniaturas y la onda se rehacen al parar
+let tlTimer = 0;
+function setWin(a, span) {
+  span = clampN(span, Math.min(20, total), total); a = clampN(a, 0, Math.max(0, total - span)); if (a === T0 && Math.abs(a + span - T1) < .001) return false;
+  T0 = a; T1 = a + span; peaks = []; $("#strip").classList.add("stale"); buildRuler(); paintTl(); movePh();
+  clearTimeout(tlTimer); tlTimer = setTimeout(() => { buildStrip(); loadWave() }, 380); return true
+}
+const winClip = () => { const d = E.end - E.start, m = Math.max(30, d * .35); setWin(E.start - m, d + m * 2) };
+$("#tl-l").onclick = () => setWin(T0 - (T1 - T0) * .6, T1 - T0); $("#tl-r").onclick = () => setWin(T0 + (T1 - T0) * .6, T1 - T0);
+$("#tl-o").onclick = () => { const m = (T0 + T1) / 2, sp = (T1 - T0) * 2; setWin(m - sp / 2, sp) }; $("#tl-i").onclick = () => { const m = (T0 + T1) / 2, sp = (T1 - T0) / 2; setWin(m - sp / 2, sp) };
+$("#tl-c").onclick = winClip;
+tl.addEventListener("wheel", e => { e.preventDefault(); const k = (e.deltaY || e.deltaX) > 0 ? 1 : -1; setWin(T0 + k * (T1 - T0) * .15, T1 - T0) }, { passive: false });
+function movePh() {
+  const t = vid.currentTime || E.start; if (!vid.paused && !tl._drag && (t > T1 || t < T0)) setWin(t - (T1 - T0) * .1, T1 - T0);
+  $("#ph").style.left = X(t) + "px"; $("#tm").innerHTML = `<b>${fmt(Math.max(0, t - E.start))}</b> / ${fmt(E.end - E.start)}`
+}
+tl.onpointerdown = ev => {
+  const r = tl.getBoundingClientRect(), x0 = ev.clientX - r.left, y0 = ev.clientY - r.top, a = X(E.start), b = X(E.end); let mode = "seek";
+  if (y0 < 20) mode = "pan"; else { const da = Math.abs(x0 - a), db = Math.abs(x0 - b); if (Math.min(da, db) < 26) mode = da <= db ? "l" : "r" }
+  ev.preventDefault(); tl.setPointerCapture(ev.pointerId); tl._drag = true; let px = ev.clientX, last = performance.now(), raf = 0, win0 = T0;
+  const apply = () => {
+    const t = clampN(TT(px - r.left), T0, T1);
+    if (mode === "seek") seek(t); else if (mode === "l") { E.start = clampN(t, 0, E.end - 3); seek(E.start) } else if (mode === "r") { E.end = clampN(t, E.start + 3, total); seek(Math.max(E.start, E.end - .4)) }
+    paintTl()
+  };
+  const tick = now => {
+    if (!tl._drag) return; const dt = Math.min(.12, (now - last) / 1000); last = now;
+    if (mode !== "pan") { const W = r.width, x = px - r.left, edge = 56; let k = 0; if (x < edge) k = -(1 - Math.max(0, x) / edge); else if (x > W - edge) k = 1 - Math.max(0, W - x) / edge;
+      if (k) { const span = T1 - T0, d = Math.sign(k) * Math.pow(Math.abs(k), 1.4) * Math.max(span * .9, 40) * dt; if (setWin(T0 + d, span)) apply() } }
+    raf = requestAnimationFrame(tick)
+  };
+  tl.onpointermove = e => { if (mode === "pan") { const dx = e.clientX - px; px = e.clientX; setWin(T0 - dx / r.width * (T1 - T0), T1 - T0) } else { px = e.clientX; apply() } };
+  const done = () => { tl._drag = false; cancelAnimationFrame(raf); tl.onpointermove = tl.onpointerup = tl.onpointercancel = null; if (mode === "l" || mode === "r") { snap(); clearTimeout(tlTimer); tlTimer = setTimeout(() => { buildStrip(); loadWave() }, 120) } };
+  tl.onpointerup = tl.onpointercancel = done; if (mode !== "pan") { apply(); raf = requestAnimationFrame(tick) }
+};
+// ---------------------------------------------------------------- herramientas y hojas
+const TOOLS = [["cut", "Cortar"], ["ov", "Superposición"], ["sty", "Estilos"], ["rf", "Reencuadre"], ["caps", "Subtítulos"], ["filt", "Filtros"], ["fx", "Efectos"], ["spd", "Velocidad"], ["text", "Título"], ["audio", "Audio"], ["fmt", "Formato"], ["bg", "Fondo"], ["frame", "Encuadre"], ["zoom", "Zoom"], ["voice", "Voz"], ["rhythm", "Ritmo"], ["brand", "Marca"]];
+const NEWT = ["ov", "rf", "sty", "caps", "filt", "fx", "spd", "brand"];
+function buildTools() { $("#tools").innerHTML = TOOLS.map(([id, n]) => `<button data-t="${id}" class="${NEWT.includes(id) ? "new" : ""}"><b>${ico(id, 22)}</b>${n}</button>`).join(""); $$("#tools button").forEach(b => b.onclick = () => openTool(b.dataset.t)) }
+$("#sh-x").onclick = () => { tool = ""; $("#ed").classList.remove("op"); $("#sheet").classList.add("hide"); $$("#tools button").forEach(b => b.classList.remove("on")) };
+function openTool(id) {
+  tool = id; $$("#tools button").forEach(b => b.classList.toggle("on", b.dataset.t === id)); $("#sh-t").textContent = TOOLS.find(t => t[0] === id)[1]; $("#sh-b").innerHTML = PANEL[id](); $("#sheet").classList.remove("hide"); $("#ed").classList.add("op"); BIND[id] && BIND[id]();
+}
+const chips = (arr, cur, attr) => `<div class="chips">${arr.map(([v, n]) => `<button class="chip ${String(cur) === String(v) ? "on" : ""}" data-${attr}="${v}">${n}</button>`).join("")}</div>`;
+const EMOJIS = [0x1F525, 0x1F602, 0x1F480, 0x1F631, 0x1F92F, 0x1F440, 0x1F62D, 0x1F923, 0x1F4A5, 0x1F3C6, 0x1F633, 0x1F64C, 0x2764, 0x1F451, 0x1F921, 0x1F624, 0x1F4AF, 0x26A1, 0x1F60E, 0x1F974];
+function tWords() { const seen = new Set(), out = []; String(E.title || "").split(/\s+/).forEach(w => { const c = wclean(w); if (c && !seen.has(c)) { seen.add(c); out.push([c, w.replace(EMO_RE, "").replace(/^[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9]+|[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9]+$/g, "")]) } }); return out }
+// al cambiar el título se quitan del rojo las palabras que ya no existen
+function tClean() { const ok = new Set(tWords().map(x => x[0])); E.title_hl = (E.title_hl || []).filter(h => ok.has(h)) }
+const bgUsed = () => ["flotante", "soloblur", "solo"].includes(E.layout);
+const PANEL = {
+  cut: () => `<span class="lab">Inicio <b>${fmt(E.start)}</b></span><div class="row"><button class="btn" data-d="s-5">−5 s</button><button class="btn" data-d="s-.5">−0,5</button><button class="btn" data-d="s.5">+0,5</button><button class="btn" data-d="s5">+5 s</button><button class="btn pri" data-d="sH">Aquí</button></div>
+    <span class="lab">Final <b>${fmt(E.end)}</b></span><div class="row"><button class="btn" data-d="e-5">−5 s</button><button class="btn" data-d="e-.5">−0,5</button><button class="btn" data-d="e.5">+0,5</button><button class="btn" data-d="e5">+5 s</button><button class="btn pri" data-d="eH">Aquí</button></div>
+    <div class="note">También puedes arrastrar los bordes blancos de la línea de tiempo. Duración: ${fmt(E.end - E.start)} s</div>`,
+  fmt: () => { const f = LAY.flOf({ fl: E.fl }); return `<div class="grid">${LAYS.map(([v, n]) => `<button class="tile ${E.layout === v ? "on" : ""}" data-l="${v}">${mini(v)}${n}</button>`).join("")}</div>
+    ${E.layout === "flotante" ? `<span class="lab">Esquinas de la cámara <b>${Math.round(f.radius * 100)}%</b></span><input type="range" id="flr" min="0" max="30" value="${Math.round(f.radius * 100)}"><span class="lab">Esquinas del gameplay <b>${Math.round(f.gr * 100)}%</b></span><input type="range" id="flg" min="0" max="30" value="${Math.round(f.gr * 100)}"><div class="row" style="margin-top:10px"><button class="btn" id="flreset">Restablecer medidas</button></div><div class="note">Arrastra la cámara o el gameplay en la vista; la esquina de abajo cambia el tamaño.</div>` : ""}
+    <div class="row" style="margin-top:12px"><button class="btn" id="layall">Aplicar a todos los clips</button></div>` },
+  bg: () => !bgUsed() ? `<div class="note">Este formato no usa fondo. Elige <b>Flotante</b>, <b>Solo cámara</b> o <b>Redondeado</b> en «Formato».</div>` : `${chips(BG, E.lbg.mode, "bg")}
+    ${E.lbg.mode === "color" ? `<span class="lab">Color</span><input type="color" id="bgc" value="#${E.lbg.color}" style="width:100%;height:44px;border:0;background:none">` : ""}
+    ${E.lbg.mode === "blur" ? `<span class="lab">Desenfoque <b>${E.lbg.blur}</b></span><input type="range" id="bgb" min="5" max="60" value="${E.lbg.blur}">` : ""}
+    ${E.lbg.mode === "none" ? `<div class="note">Transparente: este clip sale como <b>.webm con transparencia</b> (para ponerlo sobre otro video en un editor). TikTok e Instagram lo muestran con fondo negro. Con este fondo no se aplican silencios, velocidad, voz IA ni música.</div>` : ""}`,
+  frame: () => `<span class="lab">Zoom <b>${Math.round(E.zoom * 100)}%</b></span><input type="range" id="zr" min="100" max="300" value="${Math.round(E.zoom * 100)}">
+    <span class="lab">Encuadre horizontal <b>${Math.round(E.cx * 100)}%</b></span><input type="range" id="xr" min="0" max="100" value="${Math.round(E.cx * 100)}">
+    <span class="lab">Encuadre vertical <b>${Math.round(E.cy * 100)}%</b></span><input type="range" id="yr" min="0" max="100" value="${Math.round(E.cy * 100)}">
+    <span class="lab">Tu cámara</span><div class="row"><button class="btn pri" id="camauto">Ubicar mi cámara sola</button><button class="btn" id="camman">Marcarla yo</button></div><div class="note" id="camnote">Usa detección de caras: no necesita IA.</div>`,
+  zoom: () => `<span class="lab">Zoom dinámico: se acerca en los momentos fuertes</span>${chips([[0, "Apagado"], [1, "Suave"], [2, "Medio"], [3, "Fuerte"]], E.dyn_zoom, "dz")}<div class="row" style="margin-top:12px"><button class="btn" id="dzpk" ${E.dyn_zoom ? "" : "disabled"}>Ver dónde acerca</button></div><div class="note" id="dzout">Los rombos azules de la línea de tiempo marcan los acercamientos. La vista previa no los anima; se ven en el clip exportado.</div>`,
+  text: () => { const ws = tWords(), hl = E.title_hl || [];
+    return `<input type="text" id="ti" value="${esc(E.title)}" placeholder="Título del clip"><div class="tprev"><img id="tpimg" alt="" src="${E.title ? titleUrl() : ""}" ${E.title ? "" : 'style="display:none"'}></div>
+    <span class="lab">Palabras en rojo <b>${!E.title_red ? "apagado" : hl.length ? hl.length + " elegidas" : "automático"}</b></span>
+    ${ws.length ? `<div class="wchips ${E.title_red ? "" : "off"}">${ws.map(([c, w]) => `<button class="wchip ${hl.includes(c) ? "on" : ""}" data-w="${esc(c)}">${esc(w.toUpperCase())}</button>`).join("")}</div>` : '<div class="note">Escribe el título y aquí tocas las palabras que quieres en rojo.</div>'}
+    <div class="row" style="margin-top:10px"><button class="btn" id="rdauto">Automático</button><button class="btn ${E.title_red ? "" : "pri"}" id="rdno">${E.title_red ? "Sin rojo" : "Volver a poner rojo"}</button></div>
+    <span class="lab">Estilo del título</span>${chips([["lines", "Una tarjeta por línea"], ["card", "Tarjeta única"], ["outline", "Solo letras"]], E.title_style, "ts")}
+    <span class="lab">Emojis (se dibujan estilo PC)</span><div class="emo" id="emo">${EMOJIS.map((cp, k) => `<button data-em="${k}">${twe(String.fromCodePoint(cp))}</button>`).join("")}</div>
+    <div class="switch"><span>Mostrar título en el video</span><input type="checkbox" id="ton" ${E.title_on ? "checked" : ""}></div>
+    <span class="lab">Posición <b>${Math.round(titleY() * 100)}%</b></span><input type="range" id="tyr" min="3" max="95" value="${Math.round(titleY() * 100)}">
+    <div class="row" style="margin-top:12px"><button class="btn pri rowic" id="topts">${ico("sty", 16)}Ver 6 opciones</button></div><div id="toptl" style="margin-top:10px"></div>` },
+  audio: () => `<span class="lab">Música</span><select id="mus"><option value="">Sin música</option></select><span class="lab">Volumen de la música <b>${Math.round(E.mvol * 100)}%</b></span><input type="range" id="mv" min="0" max="100" value="${Math.round(E.mvol * 100)}">
+    <div class="switch"><span>Mejorar la voz (quita ruido)</span><input type="checkbox" id="vs_enh" ${E.vs.enhance_speech ? "checked" : ""}></div><div class="switch"><span>Normalizar volumen</span><input type="checkbox" id="vs_nor" ${E.vs.normalize ? "checked" : ""}></div>
+    <span class="lab">Velocidad <b>${(+E.vs.speed).toFixed(2)}×</b></span><input type="range" id="vs_sp" min="80" max="150" value="${Math.round(E.vs.speed * 100)}">`,
+  voice: () => { const v = E.vs; return `<span class="lab">Groserías</span>${chips([["", "Dejar"], ["mute", "Silenciar"], ["beep", "Pitido"]], v.mute_profanity ? v.profanity_sound : "", "pf")}
+    <span class="lab">Voz con IA (se suma al inicio)</span><textarea id="vs_tt" rows="2" placeholder="Texto que dirá la voz (vacío = sin voz)">${esc(v.tts_text)}</textarea>
+    <span class="lab">Tipo de voz</span><select id="vs_tv">${["nova", "alloy", "echo", "fable", "onyx", "shimmer", "local"].map(x => `<option ${v.tts_voice === x ? "selected" : ""}>${x}</option>`).join("")}</select><div class="note">La voz IA necesita clave de OpenAI; «local» usa la voz del sistema.</div>` },
+  rhythm: () => `<div class="switch"><span>Quitar silencios de este clip</span><input type="checkbox" id="csil" ${E.cut_silence ? "checked" : ""}></div><div class="row" style="margin-top:12px"><button class="btn" id="silpk">¿Cuánto quitaría?</button></div><div class="note" id="silout">Mide el recorte guardado del clip.</div>`
+};
+const BIND = {
+  cut: () => $$("[data-d]").forEach(b => b.onclick = () => { const k = b.dataset.d, w = k[0], v = k.slice(1);
+    if (v === "H") { const t = vid.currentTime; if (w === "s") E.start = clampN(t, 0, E.end - 3); else E.end = clampN(t, E.start + 3, total) } else { const d = +v; if (w === "s") E.start = clampN(E.start + d, 0, E.end - 3); else E.end = clampN(E.end + d, E.start + 3, total) }
+    seek(E.start); snap(); loadWave(); openTool("cut") }),
+  fmt: () => { $$("[data-l]").forEach(b => b.onclick = () => { E.layout = b.dataset.l; snap(); openTool("fmt") });
+    const g = id => document.getElementById(id); if (g("flr")) { g("flr").oninput = e => { E.fl = LAY.flOf({ fl: E.fl }); E.fl.radius = e.target.value / 100 }; g("flr").onchange = snap } if (g("flg")) { g("flg").oninput = e => { E.fl = LAY.flOf({ fl: E.fl }); E.fl.gr = e.target.value / 100 }; g("flg").onchange = snap }
+    if (g("flreset")) g("flreset").onclick = () => { E.fl = null; snap(); openTool("fmt") };
+    if (g("layall")) g("layall").onclick = async () => { if (!confirm("¿Poner este formato y fondo en TODOS los clips?")) return; try { await api("/api/clips/" + JID, { json: { clips: job.clips.slice(0, 40).map(c => ({ i: c.i, layout: E.layout, lbg: E.lbg, fl: E.fl || undefined })) } }); toast("Listo: todos los clips usan este formato.") } catch (e) { toast(e.message, 5000) } } },
+  bg: () => { $$("[data-bg]").forEach(b => b.onclick = () => { E.lbg.mode = b.dataset.bg; snap(); openTool("bg") }); const g = id => document.getElementById(id);
+    if (g("bgc")) { g("bgc").oninput = e => E.lbg.color = e.target.value.replace("#", ""); g("bgc").onchange = snap } if (g("bgb")) { g("bgb").oninput = e => E.lbg.blur = +e.target.value; g("bgb").onchange = snap } },
+  frame: () => { const g = id => document.getElementById(id); const sl = (id, k, f) => { g(id).oninput = e => { E[k] = f(e.target.value) }; g(id).onchange = snap }; sl("zr", "zoom", v => v / 100); sl("xr", "cx", v => v / 100); sl("yr", "cy", v => v / 100);
+    g("camman").onclick = () => { $("#sh-x").click(); toast("Arrastra el cuadro azul en la pantalla «Original».") };
+    g("camauto").onclick = async () => { g("camnote").textContent = "Buscando tu cara en el video…"; try { const r = await api("/api/facecam/" + JID + "/detect", { method: "POST" }); const j2 = await api("/api/job/" + JID); const f = r.facecam || j2.facecam; if (f && f.w) { E.cam = { x: f.x, y: f.y, w: f.w, h: f.h }; snap(); g("camnote").textContent = "Cámara ubicada. Revísala en la pantalla «Original»." } else g("camnote").textContent = "No la encontré; márcala tú en la pantalla «Original»." } catch (e) { g("camnote").textContent = e.message } } },
+  zoom: () => { $$("[data-dz]").forEach(b => b.onclick = async () => { E.dyn_zoom = +b.dataset.dz; snap(); openTool("zoom"); if (E.dyn_zoom) peaksFor() }); const g = document.getElementById("dzpk"); if (g) g.onclick = peaksFor },
+  text: () => { const g = id => document.getElementById(id); let tt = 0;
+    const prev = () => { const im = g("tpimg"); if (!im) return; if (E.title) { im.style.display = ""; im.src = titleUrl() } else im.style.display = "none" };
+    g("ti").oninput = e => { E.title = e.target.value; tClean(); clearTimeout(tt); tt = setTimeout(prev, 300) };
+    g("ti").onchange = () => { snap(); $("#ttl").textContent = "Clip · " + E.title; openTool("text") };
+    g("ton").onchange = e => { E.title_on = e.target.checked; snap() }; g("tyr").oninput = e => E.title_y = e.target.value / 100; g("tyr").onchange = snap;
+    $$("[data-w]").forEach(b => b.onclick = () => { const c = b.dataset.w, a = E.title_hl || (E.title_hl = []); const k = a.indexOf(c); if (k >= 0) a.splice(k, 1); else if (a.length < 8) a.push(c); E.title_red = true; snap(); openTool("text") });
+    g("rdauto").onclick = () => { E.title_hl = []; E.title_red = true; snap(); openTool("text") };
+    g("rdno").onclick = () => { E.title_red = !E.title_red; snap(); openTool("text") };
+    $$("[data-ts]").forEach(b => b.onclick = () => { E.title_style = b.dataset.ts; snap(); openTool("text") });
+    $$("[data-em]").forEach(b => b.onclick = () => { E.title = (E.title ? E.title.replace(/\s+$/, "") + " " : "") + String.fromCodePoint(EMOJIS[+b.dataset.em]); snap(); $("#ttl").textContent = "Clip · " + E.title; openTool("text") });
+    g("topts").onclick = async () => { const o = g("toptl"); o.innerHTML = '<div class="note">Pensando títulos…</div>'; try { const r = await api("/api/cazador/titles/" + JID + "/" + CI, { json: {} }); o.innerHTML = r.titles.map((t, k) => `<button class="chip" style="display:block;margin:6px 0;text-align:left;width:100%" data-tt="${k}">${t.ai ? "IA · " : ""}${twe(t.title)}</button>`).join("") + (r.ai ? "" : '<div class="note">Sin clave de IA: opciones locales. Para títulos con el contenido real, pon una clave gratis de Groq (voz) y Gemini (texto) en Cuenta → Claves de IA.</div>'); $$("[data-tt]").forEach(b => b.onclick = () => { E.title = r.titles[+b.dataset.tt].title; E.title_hl = []; snap(); $("#ttl").textContent = "Clip · " + E.title; openTool("text") }) } catch (e) { o.textContent = e.message } } },
+  audio: async () => { const g = id => document.getElementById(id); g("mv").oninput = e => E.mvol = e.target.value / 100; g("mv").onchange = snap; g("vs_enh").onchange = e => { E.vs.enhance_speech = e.target.checked; snap() }; g("vs_nor").onchange = e => { E.vs.normalize = e.target.checked; snap() }; g("vs_sp").oninput = e => E.vs.speed = e.target.value / 100; g("vs_sp").onchange = snap;
+    try { const d = await api("/api/jukebox"); g("mus").innerHTML = '<option value="">Sin música</option>' + (d.tracks || []).map(t => `<option value="${esc(t.id)}" ${E.music === t.id ? "selected" : ""}>${esc(t.name)}</option>`).join("") } catch (e) {} g("mus").onchange = e => { E.music = e.target.value; snap() } },
+  voice: () => { const g = id => document.getElementById(id); $$("[data-pf]").forEach(b => b.onclick = () => { const k = b.dataset.pf; E.vs.mute_profanity = !!k; if (k) E.vs.profanity_sound = k; snap(); openTool("voice") }); g("vs_tt").oninput = e => E.vs.tts_text = e.target.value; g("vs_tt").onchange = snap; g("vs_tv").onchange = e => { E.vs.tts_voice = e.target.value; snap() } },
+  rhythm: () => { const g = id => document.getElementById(id); g("csil").onchange = e => { E.cut_silence = e.target.checked; snap() }; g("silpk").onclick = async () => { g("silout").textContent = "Midiendo…"; try { const r = await api("/api/cazador/silences/" + JID + "/" + CI); g("silout").textContent = r.removed >= .6 ? `Quitaría ${r.removed.toFixed(1)} s de ${r.total.toFixed(0)} s (${r.pauses} pausas).` : "No hay silencios largos que quitar." } catch (e) { g("silout").textContent = e.message } } }
+};
+async function peaksFor() { if (!E.dyn_zoom) { zpk = []; paintTl(); return } try { const r = await api(`/api/cazador/zoompeaks/${JID}/${CI}?level=${E.dyn_zoom}`); zpk = r.peaks || []; paintTl(); const o = document.getElementById("dzout"); if (o) o.textContent = zpk.length ? "Acerca en " + zpk.length + " momentos (rombos azules en la línea de tiempo)." : "No encontré momentos fuertes; no acercará." } catch (e) { toast(e.message) } }
+
+// ---------------------------------------------------------------- MODO CAPCUT: paneles nuevos
+const PRESETS = [
+  { id: "capcut", n: "CapCut", d: "Subtítulos amarillos, gancho, sonidos, zoom y barra", hot: 1, v: { captions: true, cap_style: "karaoke", hook_first: true, sfx_auto: true, dyn_zoom: 2, progress_bar: true, filter: "vivid", transition: "flash", loop_fade: false } },
+  { id: "podcast", n: "Podcast", d: "Subtítulos por palabra, sin efectos fuertes", v: { captions: true, cap_style: "palabra", hook_first: false, sfx_auto: false, dyn_zoom: 1, progress_bar: false, filter: "none", transition: "none" } },
+  { id: "epico", n: "Épico", d: "Cine, zoom fuerte y sonidos", v: { captions: true, cap_style: "karaoke", hook_first: true, sfx_auto: true, dyn_zoom: 3, progress_bar: true, filter: "dramatic", transition: "fade" } },
+  { id: "limpio", n: "Limpio", d: "Sin efectos, solo el clip", v: { captions: false, hook_first: false, sfx_auto: false, dyn_zoom: 0, progress_bar: false, filter: "none", transition: "none", loop_fade: false } }
+];
+const applyV = v => { Object.keys(v).forEach(k => { E[k] = v[k] }); if (E.dyn_zoom) peaksFor(); snap() };
+const sw2 = (id, on, l, sub) => `<div class="switch"><span>${l}${sub ? `<br><small style="color:var(--tx2)">${sub}</small>` : ""}</span><input type="checkbox" id="${id}" ${on ? "checked" : ""}></div>`;
+let TPL = null;
+Object.assign(PANEL, {
+  sty: () => `<div class="pres">${PRESETS.map(p => `<button class="${p.hot ? "hot" : ""}" data-pr="${p.id}"><b>${p.n}</b><small>${p.d}</small></button>`).join("")}</div>
+    <div class="sub2">Mis estilos guardados</div><div class="pres" id="mytpl"><div class="note">Cargando…</div></div>
+    <div class="note">Un estilo cambia subtítulos, filtro, efectos y transición de golpe. Luego puedes ajustar cada cosa en su herramienta.</div>`,
+  caps: () => `${sw2("cp_on", E.captions, "Subtítulos automáticos", "La voz se transcribe al exportar")}
+    <span class="lab">Estilo</span>${chips([["karaoke", "Karaoke (resalta)"], ["palabra", "Palabra por palabra"], ["simple", "Simple"]], E.cap_style, "cs")}
+    <div class="note">${c0.cap_lines && c0.cap_lines.length ? "Ya hay " + c0.cap_lines.length + " líneas de subtítulo para este clip." : "Los subtítulos reales salen al exportar; aquí ves una vista de muestra."}</div>`,
+  filt: () => `<div class="grid">${FILTN.map(([v, n]) => `<button class="tile ${E.filter === v ? "on" : ""}" data-fl="${v}"><div class="sw" style="background-image:url('/api/frame/${JID}/${Math.round((E.start + E.end) / 2)}');filter:${FILTCSS[v]}"></div>${n}</button>`).join("")}</div>`,
+  fx: () => `${sw2("fx_hook", E.hook_first, "Gancho al inicio", "Antepone 1.6 s del mejor momento")}${sw2("fx_sfx", E.sfx_auto, "Sonidos automáticos", "Whoosh al empezar y golpe en el pico")}${sw2("fx_pb", E.progress_bar, "Barra de progreso")}${sw2("fx_lf", E.loop_fade, "Final suave para loop")}${sw2("fx_ff", E.follow_face, "Reencuadre inteligente", "Sigue tu cara y mueve el encuadre")}
+    <span class="lab">Zoom en los momentos fuertes</span>${chips([[0, "Apagado"], [1, "Suave"], [2, "Medio"], [3, "Fuerte"]], E.dyn_zoom, "fz")}
+    <span class="lab">Transición</span>${chips([["none", "Ninguna"], ["fade", "Fundido"], ["flash", "Flash"]], E.transition, "tr")}`,
+  spd: () => `<span class="lab">Velocidad del clip <b id="spv">${(+E.vs.speed).toFixed(2)}×</b></span><input type="range" id="sps" min="50" max="200" value="${Math.round(E.vs.speed * 100)}">
+    ${chips([[.5, "0.5×"], [.75, "0.75×"], [1, "1×"], [1.25, "1.25×"], [1.5, "1.5×"], [2, "2×"]], +E.vs.speed, "sq")}<div class="note">Menos de 1× es cámara lenta, más de 1× lo acelera. El audio se ajusta solo.</div>`,
+  brand: () => `${sw2("br_on", E.outro, "Pegar mi final de marca", "<span id='brst'>Revisando…</span>")}<div class="row" style="margin-top:12px"><a class="btn" href="/#/estilo" style="text-decoration:none;color:#fff">Configurar mi final</a></div><div class="note">El final de marca se crea en Estilo y marca. Aquí decides si este clip lo lleva.</div>`
+});
+Object.assign(BIND, {
+  sty: async () => {
+    $$("[data-pr]").forEach(b => b.onclick = () => { const p = PRESETS.find(x => x.id === b.dataset.pr); applyV(p.v); toast("Estilo «" + p.n + "» aplicado."); openTool("sty") });
+    const box = document.getElementById("mytpl");
+    try { if (!TPL) TPL = (await api("/api/pc/templates")).items || []; box.innerHTML = TPL.length ? TPL.map((t, k) => `<button data-tp="${k}"><b>${esc(t.name)}</b><small>Mi plantilla</small></button>`).join("") : '<div class="note">Aún no tienes estilos guardados (créalos en la versión de PC o en Estilo y marca).</div>';
+      $$("[data-tp]").forEach(b => b.onclick = () => { const t = TPL[+b.dataset.tp], v = {}; Object.keys(t.v || {}).forEach(k => { if (["captions", "cap_style", "hook_first", "sfx_auto", "dyn_zoom", "progress_bar", "loop_fade", "follow_face", "filter", "transition", "layout"].includes(k)) v[k] = t.v[k] }); applyV(v); toast("Plantilla «" + t.name + "» aplicada."); openTool("sty") }) } catch (e) { box.innerHTML = '<div class="note">' + esc(e.message) + "</div>" } },
+  caps: () => { const g = id => document.getElementById(id); g("cp_on").onchange = e => { E.captions = e.target.checked; snap() }; $$("[data-cs]").forEach(b => b.onclick = () => { E.cap_style = b.dataset.cs; E.captions = true; snap(); openTool("caps") }) },
+  filt: () => $$("[data-fl]").forEach(b => b.onclick = () => { E.filter = b.dataset.fl; snap(); openTool("filt") }),
+  fx: () => { const g = id => document.getElementById(id), on = (id, k) => { g(id).onchange = e => { E[k] = e.target.checked; snap() } }; on("fx_hook", "hook_first"); on("fx_sfx", "sfx_auto"); on("fx_pb", "progress_bar"); on("fx_lf", "loop_fade"); on("fx_ff", "follow_face");
+    $$("[data-fz]").forEach(b => b.onclick = () => { E.dyn_zoom = +b.dataset.fz; snap(); openTool("fx"); peaksFor() }); $$("[data-tr]").forEach(b => b.onclick = () => { E.transition = b.dataset.tr; snap(); openTool("fx") }) },
+  spd: () => { const g = id => document.getElementById(id); g("sps").oninput = e => { E.vs.speed = e.target.value / 100; g("spv").textContent = E.vs.speed.toFixed(2) + "×"; vid.playbackRate = clampN(E.vs.speed, .25, 4) }; g("sps").onchange = () => { snap(); openTool("spd") }; $$("[data-sq]").forEach(b => b.onclick = () => { E.vs.speed = +b.dataset.sq; vid.playbackRate = E.vs.speed; snap(); openTool("spd") }) },
+  brand: async () => { const g = id => document.getElementById(id); g("br_on").onchange = e => { E.outro = e.target.checked; dirty = true };
+    try { const [st, pf] = await Promise.all([api("/api/pc/v61/style"), api("/api/pc/v61/profiles/for/" + JID)]), b = st.brand || {}, o = g("brst");
+      if (pf.profile && pf.profile.exists && pf.profile.enabled) { if (o) o.textContent = "Se usa el final de «" + pf.profile.name + "»" }
+      else if (b.exists && b.enabled) { if (o) o.textContent = "Se usa tu final general (" + (pf.streamer || "este streamer") + " no tiene perfil)" }
+      else { if (o) o.textContent = "Aún no hay final para " + (pf.streamer || "este streamer"); E.outro = false; g("br_on").checked = false; g("br_on").disabled = true } } catch (e) {} }
+});
+$("#magic").onclick = () => { applyV(PRESETS[0].v); toast("Estilo CapCut aplicado. Mira el resultado y ajusta lo que quieras."); if (tool) openTool(tool) };
+const shareDone = async n => {
+  const u = "/clipfile/" + JID + "/" + n, cap = (E.title || "") + (c0.hashtags ? "\n" + (Array.isArray(c0.hashtags) ? c0.hashtags.join(" ") : c0.hashtags) : "");
+  if (window.SMAndroid && SMAndroid.shareFile) { try { SMAndroid.shareFile(location.origin + u, E.title || "Clip", cap); return } catch (e) {} }
+  try { const b = await (await fetch(u)).blob(), f = new File([b], "clip.mp4", { type: "video/mp4" }); if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: E.title, text: cap }); return } } catch (e) { if (e && e.name === "AbortError") return }
+  const a = document.createElement("a"); a.href = u + "?dl=1"; a.download = ""; document.body.appendChild(a); a.click(); a.remove(); toast("Descargando el clip.")
+};
+
+// ---------------------------------------------------------------- REENCUADRE INTELIGENTE (cámara + gameplay)
+const RF = { cam: null, game: null, orig: null, scanning: false, t: 0 };
+const RFLAY = [["split", "Dividido"], ["flotante", "Flotante"], ["card", "Tarjeta"], ["circle", "Círculo"], ["game", "Solo juego"], ["soloblur", "Solo cámara"]];
+const clamp01 = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const rfShow = () => {
+  const w = $("#rfw"), put = (el, r) => { el.style.left = r.x * 100 + "%"; el.style.top = r.y * 100 + "%"; el.style.width = r.w * 100 + "%"; el.style.height = r.h * 100 + "%" };
+  put($("#rfc"), RF.cam); const g = RF.game || { x: 0, y: 0, w: 1, h: 1 }; put($("#rfg"), g); $("#rfg").style.display = "block";
+  $$("#rflay button").forEach(b => b.classList.toggle("on", b.dataset.l === E.layout)); rfPrev()
+};
+function rfPrev() {
+  const c = $("#rfp"); if (!c || !$("#rf").classList.contains("on")) return; const x = c.getContext("2d"); x.fillStyle = "#000"; x.fillRect(0, 0, c.width, c.height);
+  try { LAY.draw(x, c.width, c.height, vid, { ...badgeless(), cam: RF.cam, game: RF.game }) } catch (e) {}
+}
+function openRF() {
+  RF.cam = { ...E.cam }; RF.game = E.game ? { ...E.game } : null; RF.orig = JSON.stringify([RF.cam, RF.game, E.layout]); RF.t = Math.round((E.start + E.end) / 2);
+  const t = $("#rft"); t.min = Math.floor(E.start); t.max = Math.max(Math.floor(E.start) + 1, Math.floor(E.end)); t.value = RF.t;
+  $("#rfi").src = "/api/frame/" + JID + "/" + RF.t; try { vid.currentTime = RF.t } catch (e) {}
+  $("#rflay").innerHTML = RFLAY.map(([v, n]) => `<button class="chip" data-l="${v}">${n}</button>`).join("");
+  $$("#rflay button").forEach(b => b.onclick = () => { E.layout = b.dataset.l; rfShow() });
+  $("#rf").classList.add("on"); $("#rfi").onload = rfShow; rfShow();
+  if (job.facecam_src === "guess" || !job.facecam_src) scanRF(false)
+}
+function closeRF() { $("#rf").classList.remove("on"); $("#sheet").classList.add("hide"); $("#ed").classList.remove("op") }
+async function scanRF(ai) {
+  if (RF.scanning) return; RF.scanning = true; const msg = $("#rfmsg"), btn = $("#rfscan"); btn.disabled = true; btn.textContent = "Escaneando…"; msg.textContent = "Empezando…";
+  try {
+    await api("/api/pc/v62/scan/" + JID, { json: { i: CI, ai: !!ai } });
+    for (let k = 0; k < 120; k++) {
+      await new Promise(r => setTimeout(r, 1200)); const s = await api("/api/pc/v62/scan/" + JID); msg.textContent = s.msg || "";
+      if (s.state === "done") { rfCands(s.result); break } if (s.state === "error") break
+    }
+  } catch (e) { msg.textContent = e.message }
+  RF.scanning = false; btn.disabled = false; btn.textContent = "Escanear toda la pantalla"
+}
+function rfCands(r) {
+  const box = $("#rfcands"); const L = { caras: "Cara", bordes: "Marco", piel: "Piel", ia: "IA", actual: "Actual" };
+  box.innerHTML = (r.cams || []).map((c, k) => `<button data-k="${k}" class="${k === 0 ? "on" : ""}">${(c.srcs || [c.src]).filter((v, i, a) => a.indexOf(v) === i).map(v => L[v] || v).join("+")} · ${Math.round(c.conf * 100)}%</button>`).join("") || "";
+  const use = c => { RF.cam = { x: c.x, y: c.y, w: c.w, h: c.h }; RF.game = c.game ? { ...c.game } : null; rfShow() };
+  const bs = [...box.querySelectorAll("button")]; bs.forEach(b => b.onclick = () => { bs.forEach(x => x.classList.toggle("on", x === b)); use(r.cams[+b.dataset.k]) });
+  if (r.cams && r.cams[0]) { use(r.cams[0]); vib() } else if (r.content) { RF.game = { ...r.content }; rfShow() }
+}
+function vib() { try { navigator.vibrate && navigator.vibrate(20) } catch (e) {} }
+// arrastrar y cambiar tamaño de los marcos
+(() => {
+  let d = null; const W = () => $("#rfw").getBoundingClientRect();
+  $("#rfw").addEventListener("pointerdown", e => {
+    const box = e.target.closest(".rfb"); if (!box) return; const which = box.id === "rfc" ? "cam" : "game", r0 = which === "cam" ? RF.cam : (RF.game || { x: 0, y: 0, w: 1, h: 1 });
+    if (which === "game" && e.target === box && RF.cam) { const rc = W(), px = (e.clientX - rc.left) / rc.width, py = (e.clientY - rc.top) / rc.height; if (px >= RF.cam.x && px <= RF.cam.x + RF.cam.w && py >= RF.cam.y && py <= RF.cam.y + RF.cam.h) return }
+    d = { which, h: e.target.dataset.h || "move", x: e.clientX, y: e.clientY, r0: { ...r0 } }; $("#rfw").setPointerCapture(e.pointerId); e.preventDefault()
+  });
+  $("#rfw").addEventListener("pointermove", e => {
+    if (!d) return; const rc = W(), dx = (e.clientX - d.x) / rc.width, dy = (e.clientY - d.y) / rc.height, r = { ...d.r0 }, M = .05;
+    if (d.h === "move") { r.x = clamp01(d.r0.x + dx, 0, 1 - r.w); r.y = clamp01(d.r0.y + dy, 0, 1 - r.h) }
+    else {
+      if (d.h.includes("w")) { const nx = clamp01(d.r0.x + dx, 0, d.r0.x + d.r0.w - M); r.w = d.r0.w + (d.r0.x - nx); r.x = nx }
+      if (d.h.includes("e")) r.w = clamp01(d.r0.w + dx, M, 1 - d.r0.x);
+      if (d.h.includes("n")) { const ny = clamp01(d.r0.y + dy, 0, d.r0.y + d.r0.h - M); r.h = d.r0.h + (d.r0.y - ny); r.y = ny }
+      if (d.h.includes("s")) r.h = clamp01(d.r0.h + dy, M, 1 - d.r0.y)
+    }
+    for (const k in r) r[k] = Math.round(r[k] * 10000) / 10000; if (d.which === "cam") RF.cam = r; else RF.game = r; rfShow()
+  });
+  const end = () => { d = null }; $("#rfw").addEventListener("pointerup", end); $("#rfw").addEventListener("pointercancel", end);
+})();
+$("#rft").oninput = e => { RF.t = +e.target.value; $("#rfi").src = "/api/frame/" + JID + "/" + RF.t; try { vid.currentTime = RF.t } catch (x) {} };
+$("#rfscan").onclick = () => scanRF(false); $("#rfscan").oncontextmenu = e => { e.preventDefault(); scanRF(true) };
+$("#rfga").onclick = () => { RF.game = null; rfShow(); toast("Gameplay: toda la pantalla.") };
+$("#rfrs").onclick = () => { const o = JSON.parse(RF.orig); RF.cam = o[0]; RF.game = o[1]; E.layout = o[2]; rfShow() };
+$("#rfx").onclick = () => { const o = JSON.parse(RF.orig); E.layout = o[2]; closeRF(); draw() };
+$("#rfok").onclick = async () => {
+  E.cam = { ...RF.cam }; E.game = RF.game ? { ...RF.game } : null; if (!E.layout || E.layout === "fill") E.layout = "split"; snap();
+  if ($("#rfjob").checked) { try { await api("/api/facecam/" + JID, { json: { x: E.cam.x, y: E.cam.y, w: E.cam.w, h: E.cam.h, game: E.game } }); job.facecam = { ...E.cam }; job.gamerect = E.game; job.facecam_src = "manual"; toast("Encuadre guardado para todo el stream.") } catch (e) { toast(e.message) } }
+  else toast("Encuadre aplicado a este clip.");
+  closeRF(); draw()
+};
+setInterval(() => { if ($("#rf").classList.contains("on")) rfPrev() }, 250);
+Object.assign(PANEL, { rf: () => `<button class="btn pri" id="rfopen" style="width:100%;padding:14px;font-weight:800">Abrir el reencuadre inteligente</button><div class="note">Escanea toda la pantalla, ubica la cámara y el gameplay y te deja ajustarlos con el dedo.</div>` });
+Object.assign(BIND, { rf: () => { $("#rfopen").onclick = openRF; openRF() } });
+
+// ---------------------------------------------------------------- SUPERPOSICIÓN (logos e imágenes encima del video)
+const IMGC = {}, assetUrl = nm => "/assets/" + encodeURIComponent(nm);
+const getImg = nm => { let i = IMGC[nm]; if (!i) { i = IMGC[nm] = new Image(); i.src = assetUrl(nm) } return i };
+let OVSEL = -1, OVLIB = null;
+const ovBox = o => { const im = getImg(o.asset); if (!im.naturalWidth) return null; const W = cv.width, H = cv.height, w = o.size * W, h = w * im.naturalHeight / im.naturalWidth; return { l: clampN(o.x * W - w / 2, 0, Math.max(0, W - w)), t: clampN(o.y * H - h / 2, 0, Math.max(0, H - h)), w, h, im, ar: im.naturalHeight / im.naturalWidth } };
+function drawOv() {
+  const tt = Math.max(0, (vid.currentTime || E.start) - E.start), dur = E.end - E.start;
+  E.ov.forEach((o, k) => { if (o.type !== "image") return; const b = ovBox(o); if (!b) return; const t1 = o.t1 >= 0 ? o.t1 : dur, on = tt >= o.t0 && tt <= t1; if (!on && tool !== "ov") return;
+    cx.save(); cx.globalAlpha = (o.opacity == null ? 1 : o.opacity) * (on ? 1 : .3); cx.drawImage(b.im, b.l, b.t, b.w, b.h); cx.restore();
+    if (tool === "ov" && k === OVSEL) { cx.save(); cx.strokeStyle = "#5cc8ff"; cx.lineWidth = 3; cx.setLineDash([10, 6]); cx.strokeRect(b.l, b.t, b.w, b.h); cx.setLineDash([]); cx.fillStyle = "#fff"; cx.strokeStyle = "#2f9bff"; cx.lineWidth = 4; cx.beginPath(); cx.arc(b.l + b.w, b.t + b.h, 14, 0, 7); cx.fill(); cx.stroke(); cx.restore() } })
+}
+function ovDrag(ev, r, x, y) {
+  const px = x * cv.width, py = y * cv.height; let hit = -1, hnd = false;
+  if (OVSEL >= 0 && E.ov[OVSEL] && E.ov[OVSEL].type === "image") { const b = ovBox(E.ov[OVSEL]); if (b && Math.hypot(px - (b.l + b.w), py - (b.t + b.h)) < 40) { hit = OVSEL; hnd = true } }
+  if (hit < 0) for (let k = E.ov.length - 1; k >= 0; k--) { const o = E.ov[k]; if (o.type !== "image") continue; const b = ovBox(o); if (b && px >= b.l && px <= b.l + b.w && py >= b.t && py <= b.t + b.h) { hit = k; break } }
+  if (hit < 0) return false;
+  ev.preventDefault(); cv.setPointerCapture(ev.pointerId); const sel = OVSEL !== hit; OVSEL = hit; const o = E.ov[hit], o0 = { ...o }, b0 = ovBox(o), sx = ev.clientX, sy = ev.clientY, W = cv.width, H = cv.height;
+  const l0 = o0.x * W - b0.w / 2, t0 = o0.y * H - b0.h / 2; let moved = false;
+  cv.onpointermove = e => { moved = true; const dx = (e.clientX - sx) / r.width, dy = (e.clientY - sy) / r.height;
+    if (hnd) { const sz = clampN(o0.size + dx, .04, 1), w = sz * W, h = w * b0.ar; o.size = Math.round(sz * 1000) / 1000; o.x = Math.round(clampN((l0 + w / 2) / W, 0, 1) * 1000) / 1000; o.y = Math.round(clampN((t0 + h / 2) / H, 0, 1) * 1000) / 1000 }
+    else { o.x = Math.round(clampN(o0.x + dx, 0, 1) * 1000) / 1000; o.y = Math.round(clampN(o0.y + dy, 0, 1) * 1000) / 1000 } };
+  cv.onpointerup = () => { cv.onpointermove = cv.onpointerup = null; if (moved) snap(); if (tool === "ov" && (moved || sel)) openTool("ov") };
+  return true
+}
+async function ovLoadLib(force) { if (OVLIB && !force) return OVLIB; try { OVLIB = (await api("/api/assets")).filter(a => a.kind === "logo") } catch (e) { OVLIB = [] } return OVLIB }
+async function shrinkImg(f) {
+  try { const bm = await createImageBitmap(f), m = Math.max(bm.width, bm.height); const k = m > 1200 ? 1200 / m : 1, c = document.createElement("canvas"); c.width = Math.round(bm.width * k); c.height = Math.round(bm.height * k); c.getContext("2d").drawImage(bm, 0, 0, c.width, c.height);
+    const keepA = /png|webp/i.test(f.type), blob = await new Promise(r => c.toBlob(r, keepA ? "image/png" : "image/jpeg", .92)); if (blob) return { blob, ext: keepA ? "png" : "jpg" } } catch (e) {}
+  return { blob: f, ext: (f.name.split(".").pop() || "png").toLowerCase() }
+}
+async function ovUpload(f) {
+  const { blob, ext } = await shrinkImg(f), fd = new FormData(); fd.append("file", blob, "logo." + ext); fd.append("label", (f.name || "logo").replace(/\.[^.]+$/, ""));
+  const r = await fetch("/api/assets", { method: "POST", body: fd }); let d = null; try { d = await r.json() } catch (e) {} if (!r.ok) throw new Error((d && d.error) || "No pude subir la imagen"); return d.name
+}
+function ovAdd(nm) { if (E.ov.filter(o => o.type === "image").length >= 6) return toast("Máximo 6 imágenes por clip."); E.ov.push({ type: "image", asset: nm, size: .22, opacity: 1, anim: "none", x: .8, y: .13, t0: 0, t1: -1 }); OVSEL = E.ov.length - 1; snap(); openTool("ov") }
+const ovPos = (o, k) => { const b = ovBox(o), hh = b ? b.h / cv.height : o.size * .6, m = o.size / 2 + .04; const P = { tl: [m, .1 + hh / 2], tr: [1 - m, .1 + hh / 2], c: [.5, .5], bl: [m, .82 - hh / 2], br: [1 - m, .82 - hh / 2] }[k]; o.x = Math.round(P[0] * 1000) / 1000; o.y = Math.round(P[1] * 1000) / 1000 };
+Object.assign(PANEL, { ov: () => { const imgs = E.ov.map((o, k) => [o, k]).filter(([o]) => o.type === "image"), o = E.ov[OVSEL] && E.ov[OVSEL].type === "image" ? E.ov[OVSEL] : null, dur = E.end - E.start;
+  return `<span class="lab">En este clip</span>${imgs.length ? `<div class="ovcur">${imgs.map(([x, k]) => `<button class="ovt ${k === OVSEL ? "on" : ""}" data-os="${k}" style="background-image:url('${assetUrl(x.asset)}')"></button>`).join("")}</div>` : '<div class="note" style="margin:0">Todavía no hay imágenes encima del video. Elige una de tu biblioteca o sube un logo.</div>'}
+    ${o ? `<span class="lab">Tamaño <b>${Math.round(o.size * 100)}%</b></span><input type="range" id="ov_sz" min="4" max="100" value="${Math.round(o.size * 100)}">
+    <span class="lab">Transparencia <b>${Math.round((o.opacity == null ? 1 : o.opacity) * 100)}%</b></span><input type="range" id="ov_op" min="10" max="100" value="${Math.round((o.opacity == null ? 1 : o.opacity) * 100)}">
+    <span class="lab">Lugar rápido</span>${chips([["tl", "Arriba izq."], ["tr", "Arriba der."], ["c", "Centro"], ["bl", "Abajo izq."], ["br", "Abajo der."]], "", "op")}
+    <span class="lab">Cuándo se ve</span>${chips([["all", "Todo el clip"], ["ini", "Solo al inicio (3 s)"], ["fin", "Solo al final (3 s)"]], o.t0 === 0 && o.t1 === -1 ? "all" : o.t0 === 0 && o.t1 === 3 ? "ini" : o.t1 === -1 && Math.abs(o.t0 - Math.max(0, dur - 3)) < .6 ? "fin" : "", "ot")}
+    <span class="lab">Movimiento (se ve al exportar)</span>${chips([["none", "Fija"], ["fade", "Aparece"], ["pop", "Rebote"], ["pulse", "Late"]], o.anim || "none", "oa")}
+    <div class="row" style="margin-top:12px"><button class="btn rowic" id="ov_rm">${ico("trash", 16)}Quitar del clip</button><button class="btn rowic" id="ov_all">${ico("list", 16)}Poner en todos los clips</button></div>` : ""}
+    <div class="sub2">Mi biblioteca</div><div class="ovlib" id="ovlib"><div class="note">Cargando…</div></div><input type="file" id="ovfile" accept="image/png,image/jpeg,image/webp" hidden>
+    <div class="note">Arrastra la imagen en la vista; la bolita de la esquina cambia el tamaño. Las imágenes que subes quedan guardadas para usarlas en cualquier clip.</div>` } });
+Object.assign(BIND, { ov: async () => { const g = id => document.getElementById(id), o = E.ov[OVSEL] && E.ov[OVSEL].type === "image" ? E.ov[OVSEL] : null;
+  $$("[data-os]").forEach(b => b.onclick = () => { OVSEL = +b.dataset.os; openTool("ov") });
+  if (o) { g("ov_sz").oninput = e => { o.size = e.target.value / 100 }; g("ov_sz").onchange = () => { snap(); openTool("ov") }; g("ov_op").oninput = e => { o.opacity = e.target.value / 100 }; g("ov_op").onchange = () => { snap(); openTool("ov") };
+    $$("[data-op]").forEach(b => b.onclick = () => { ovPos(o, b.dataset.op); snap(); openTool("ov") });
+    $$("[data-ot]").forEach(b => b.onclick = () => { const v = b.dataset.ot, d = E.end - E.start; if (v === "all") { o.t0 = 0; o.t1 = -1 } else if (v === "ini") { o.t0 = 0; o.t1 = 3 } else { o.t0 = Math.round(Math.max(0, d - 3) * 100) / 100; o.t1 = -1 } snap(); openTool("ov") });
+    $$("[data-oa]").forEach(b => b.onclick = () => { o.anim = b.dataset.oa; snap(); openTool("ov") });
+    g("ov_rm").onclick = () => { E.ov.splice(OVSEL, 1); OVSEL = -1; snap(); openTool("ov") };
+    g("ov_all").onclick = async () => { if (!confirm("¿Poner estas imágenes en TODOS los clips de este stream? Reemplaza las imágenes que ya tengan los demás.")) return; const mine = E.ov.filter(x => x.type === "image");
+      try { await api("/api/clips/" + JID, { json: { clips: job.clips.slice(0, 80).map(c => c.i === CI ? { i: c.i, overlays: E.ov } : { i: c.i, overlays: [...(c.overlays || []).filter(x => x.type !== "image"), ...mine] }) } }); job.clips.forEach(c => { if (c.i !== CI) c.overlays = [...(c.overlays || []).filter(x => x.type !== "image"), ...mine] }); toast("Listo: todos los clips llevan tus imágenes.") } catch (e) { toast(e.message, 5000) } } }
+  const box = g("ovlib"), draw = lib => { box.innerHTML = lib.map(a => `<div class="ovl"><button class="ovt" data-add="${esc(a.name)}" style="background-image:url('${assetUrl(a.name)}')"></button><button class="ovdel" data-del="${esc(a.name)}" title="Borrar de mi biblioteca">${ico("x", 12)}</button></div>`).join("") + `<button class="ovt up" id="ovup">${ico("up", 20)}Subir</button>`;
+    $$("[data-add]", box).forEach(b => b.onclick = () => ovAdd(b.dataset.add)); g("ovup").onclick = () => g("ovfile").click();
+    $$("[data-del]", box).forEach(b => b.onclick = async () => { if (!confirm("¿Borrar esta imagen de tu biblioteca?")) return; try { await fetch("/api/assets/" + encodeURIComponent(b.dataset.del), { method: "DELETE" }); E.ov = E.ov.filter(x => x.asset !== b.dataset.del); OVSEL = -1; await ovLoadLib(true); snap(); openTool("ov") } catch (e) { toast(e.message) } }) };
+  g("ovfile").onchange = async e => { const f = e.target.files[0]; if (!f) return; toast("Subiendo imagen…", 8000); try { const nm = await ovUpload(f); await ovLoadLib(true); ovAdd(nm) } catch (x) { toast(x.message, 5000) } };
+  draw(await ovLoadLib()) } });
+function paintAll() { paintTl(); movePh() }
+// ---------------------------------------------------------------- guardar y exportar
+const payload = () => ({ i: CI, start: E.start, end: E.end, title: E.title, layout: E.layout, cx: E.cx, cy: E.cy, zoom: E.zoom, cam: E.cam, title_on: E.title_on, title_y: E.title_y == null ? undefined : E.title_y, lbg: E.lbg, fl: E.fl || undefined, dyn_zoom: E.dyn_zoom, cut_silence: E.cut_silence, filter: E.filter, transition: E.transition, captions: E.captions, cap_style: E.cap_style, loop_fade: E.loop_fade, follow_face: E.follow_face, hook_first: E.hook_first, sfx_auto: E.sfx_auto, progress_bar: E.progress_bar, overlays: E.ov, title_hl: E.title_hl && E.title_hl.length ? E.title_hl : [], title_red: E.title_red, title_style: E.title_style });
+$("#exp").onclick = async () => {
+  vid.pause(); const ov = $("#ov"), b = $("#ovb"); ov.classList.remove("hide"); b.innerHTML = `<b>${MAR ? "Mandando a pendientes…" : "Exportando…"}</b><div class="bar"><i id="pb"></i></div><div class="note" id="pt">Guardando cambios…</div>`;
+  try {
+    await api("/api/clips/" + JID, { json: { clips: [payload()] } }); dirty = false; const V = E.vs; if (!E.outro) { try { await api("/api/pc/v61/skipbrand", { json: { job: JID, i: CI } }) } catch (e) {} }
+    const st = { music: E.music || "", music_volume: E.mvol, enhance_speech: V.enhance_speech, normalize: V.normalize, speed: V.speed, mute_profanity: V.mute_profanity, profanity_sound: V.profanity_sound, tts_voice: V.tts_voice, tts_text: (V.tts_text || "").trim(), cut_silence: E.cut_silence, captions: E.captions, loop_fade: E.loop_fade, follow_face: E.follow_face, progress_bar: E.progress_bar };
+    const r = await api("/api/export/" + JID, { json: { clips: [payload()], settings: st, lane: "edit", force: true } }), n = r.started[0];
+    if (MAR) {      // Maratón: el clip va directo a la cola de pendientes y sigues eligiendo
+      try { await api("/api/pc/v61/swipe", { json: { job: JID, i: CI, action: "approve" } }) } catch (e) {}
+      b.innerHTML = `<b>Enviado a pendientes</b><div class="note" style="margin:8px 0">Se renderiza en segundo plano. Sigues con los demás clips.</div>`;
+      try { navigator.vibrate && navigator.vibrate(25) } catch (e) {} setTimeout(() => { location.href = RET || "/#/maraton/r" }, 650); return
+    }
+    try { navigator.vibrate && navigator.vibrate(25) } catch (e) {}
+    b.innerHTML = `<b>Enviado a tu cola de trabajo</b><div class="note" style="margin:8px 0">Se está renderizando en segundo plano: no hace falta esperar aquí. Puedes seguir editando otros clips mientras tanto; cuando termine lo ves listo en «Mis clips».</div><div class="row" style="justify-content:center"><button class="btn" id="ovx">Seguir aquí</button><button class="btn pri" id="ovn">Ir a mis clips</button></div>`;
+    $("#ovx").onclick = () => ov.classList.add("hide");
+    $("#ovn").onclick = () => { location.href = RET || "/#/clips/" + JID };
+  } catch (e) { b.innerHTML = `<b>Algo falló</b><div class="note" style="margin:8px 0">${esc(e.message)}</div><button class="btn" id="ovx">Cerrar</button>`; $("#ovx").onclick = () => ov.classList.add("hide") }
+};
+const _tlh = $("#tl"); [["VIDEO", 24], ["AUDIO", 84], ["TEXTO", 124]].forEach(([t, y]) => { const d = document.createElement("div"); d.className = "lbl"; d.style.top = y + "px"; d.textContent = t; _tlh.appendChild(d) });
+addEventListener("resize", () => { buildTimeline(); loadWave(); paintAll() });
+boot().catch(e => { document.body.innerHTML = "<p style='padding:20px'>No pude abrir el editor: " + esc(e.message) + "</p>" });
+</script></body></html>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      DIRECCIÓN DE TU SERVIDOR (la que te da: smclipsm publicar).
+      Normalmente se deja VACÍA: cada usuario la pega la primera vez en la app («Dirección del servidor»).
+      Si la escribes aquí, la APK ya sale apuntando a ella.
+    -->
+    <string name="server_url"></string>
+    <!--
+      PUNTERO (opcional pero recomendado con el túnel gratis, que cambia de dirección al reiniciar):
+      link RAW del archivo direccion.txt de tu repositorio público en GitHub. Lo da:  smclipsm puntero usuario/repo
+      Ej: https://raw.githubusercontent.com/tuusuario/smclips-direccion/main/direccion.txt
+      Con esto la APK encuentra sola la dirección nueva.
+    -->
+    <string name="pointer_url"></string>
+</resources>

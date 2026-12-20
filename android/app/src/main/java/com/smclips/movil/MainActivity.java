@@ -59,12 +59,23 @@ public class MainActivity extends Activity {
 
     // SmClips Móvil usa el puerto 5050 para no chocar con la app de keys (puerto 5000).
     private static final int PORT = 5050;
-    private static final String BASE = "http://127.0.0.1:" + PORT + "/";
+    private static final String LOCAL_BASE = "http://127.0.0.1:" + PORT + "/";
+    // Dirección del servidor: la que el usuario guardó en la app > la de res/values/server.xml > Termux en este mismo celular.
+    private String BASE = LOCAL_BASE;
+    private boolean remote = false;
+    private String serverHost = "";
+    private String pointerUrl = "";          // archivo en GitHub donde el administrador deja la dirección vigente
+    private long lastPointer = 0;
+    private android.content.SharedPreferences prefs;
+    private TextView cmdView;
+    private boolean askedServer = false;
     private static final String CMD = "smclipsm";
     private static final String CH_ID = "smclips_avisos";
     private static final int REQ_NOTI = 73;
     private int notiId = 100;
     private static final int REQ_FILE = 72;
+    /** true mientras SmClips está en pantalla (el servicio de avisos solo avisa cuando NO lo está). */
+    public static volatile boolean visible = false;
 
     private final Handler ui = new Handler(Looper.getMainLooper());
     private FrameLayout root;
@@ -88,6 +99,14 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        prefs = getSharedPreferences("smclips", MODE_PRIVATE);
+        try {
+            pointerUrl = getString(R.string.pointer_url).trim();
+        } catch (Exception e) {
+            pointerUrl = "";
+        }
+        String saved = prefs.getString("server_url", "");
+        applyServer(saved != null && !saved.isEmpty() ? saved : getString(R.string.server_url));
         root = new FrameLayout(this);
         root.setBackgroundColor(Color.parseColor("#070a14"));
         setContentView(root);
@@ -100,6 +119,111 @@ public class MainActivity extends Activity {
 
         showPanel("Buscando SmClips…");
         tick();
+    }
+
+    // ------------------------------------------------------------------ dirección del servidor
+    private boolean applyServer(String sv) {
+        try {
+            sv = sv == null ? "" : sv.trim();
+            if (!(sv.startsWith("http://") || sv.startsWith("https://"))) {
+                remote = false;
+                BASE = LOCAL_BASE;
+                serverHost = "";
+                return false;
+            }
+            while (sv.endsWith("/")) {
+                sv = sv.substring(0, sv.length() - 1);
+            }
+            String hh = Uri.parse(sv).getHost();
+            if (hh == null || hh.isEmpty()) {
+                remote = false;
+                BASE = LOCAL_BASE;
+                serverHost = "";
+                return false;
+            }
+            BASE = sv + "/";
+            remote = true;
+            serverHost = hh;
+            return true;
+        } catch (Exception e) {
+            remote = false;
+            BASE = LOCAL_BASE;
+            serverHost = "";
+            return false;
+        }
+    }
+
+    private void updatePanelMode() {
+        int vis = remote ? View.GONE : View.VISIBLE;
+        if (cmdView != null) {
+            cmdView.setVisibility(vis);
+        }
+        if (bCopy != null) {
+            bCopy.setVisibility(vis);
+        }
+        if (bTermux != null) {
+            bTermux.setVisibility(vis);
+        }
+    }
+
+    private void askServer() {
+        final android.widget.EditText et = new android.widget.EditText(this);
+        et.setHint("https://xxxx.trycloudflare.com");
+        et.setSingleLine(true);
+        et.setText(remote ? BASE : "");
+        et.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_URI);
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("Dirección del servidor")
+                .setMessage("Pega la dirección que te dio el administrador. Déjala vacía para usar Termux en este mismo celular.")
+                .setView(et)
+                .setPositiveButton("Guardar", (d, w) -> {
+                    String t = et.getText().toString().trim();
+                    if (!t.isEmpty() && !t.startsWith("http")) {
+                        t = "https://" + t;
+                    }
+                    prefs.edit().putString("server_url", t).apply();
+                    applyServer(t.isEmpty() ? getString(R.string.server_url) : t);
+                    updatePanelMode();
+                    pageLoaded = false;
+                    serverUp = false;
+                    downCount = 0;
+                    since = System.currentTimeMillis();
+                    showPanel("Buscando SmClips…");
+                    check();
+                })
+                .setNegativeButton("Cancelar", null)
+                .show();
+    }
+
+    // Lee la dirección vigente que el administrador deja en GitHub (solo https).
+    private String fetchPointer() {
+        try {
+            String u = pointerUrl + (pointerUrl.contains("?") ? "&" : "?") + "t=" + System.currentTimeMillis();
+            HttpURLConnection c = (HttpURLConnection) new URL(u).openConnection();
+            c.setConnectTimeout(5000);
+            c.setReadTimeout(5000);
+            if (c.getResponseCode() != 200) {
+                c.disconnect();
+                return null;
+            }
+            java.io.BufferedReader br = new java.io.BufferedReader(new java.io.InputStreamReader(c.getInputStream()));
+            String line = br.readLine();
+            br.close();
+            c.disconnect();
+            if (line == null) {
+                return null;
+            }
+            line = line.trim();
+            while (line.endsWith("/")) {
+                line = line.substring(0, line.length() - 1);
+            }
+            if (line.startsWith("https://") && line.length() < 200 && !line.contains(" ")) {
+                return line;
+            }
+            return null;
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     // ------------------------------------------------------------------ WebView
@@ -124,7 +248,7 @@ public class MainActivity extends Activity {
             public boolean shouldOverrideUrlLoading(WebView v, android.webkit.WebResourceRequest r) {
                 Uri u = r.getUrl();
                 String h = u.getHost() == null ? "" : u.getHost();
-                if (h.equals("127.0.0.1") || h.equals("localhost")) {
+                if (h.equals("127.0.0.1") || h.equals("localhost") || (remote && h.equals(serverHost))) {
                     return false;
                 }
                 // enlaces a otras páginas (WhatsApp, etc.) se abren fuera de la app
@@ -201,11 +325,85 @@ public class MainActivity extends Activity {
         web.setDownloadListener((url, ua, cd, mime, len) -> startDownload(url, cd, mime));
     }
 
-    private void startDownload(String url, String cd, String mime) {
+    private String cookieFor(String url) {
+        try {
+            String c = CookieManager.getInstance().getCookie(url);
+            return c == null ? "" : c;
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    /** Descarga con la propia app (no con el gestor de descargas de Android, que fallaba con el servidor local). Guarda en Descargas. */
+    private void startDownload(final String url, final String cd, final String mime) {
+        if (Build.VERSION.SDK_INT < 29) {
+            startDownloadLegacy(url, cd, mime);
+            return;
+        }
+        toastUi("Descargando…");
+        new Thread(() -> {
+            Uri uri = null;
+            try {
+                HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+                c.setConnectTimeout(8000);
+                c.setReadTimeout(120000);
+                String ck = cookieFor(url);
+                if (!ck.isEmpty()) {
+                    c.setRequestProperty("Cookie", ck);
+                }
+                int code = c.getResponseCode();
+                if (code >= 400) {
+                    throw new Exception(code == 401 ? "hay que iniciar sesión otra vez (401)" : "el servidor respondió " + code);
+                }
+                String cdh = c.getHeaderField("Content-Disposition");
+                String ct = c.getContentType();
+                String mt = (ct != null && !ct.startsWith("application/octet")) ? ct.split(";")[0].trim() : (mime == null || mime.isEmpty() ? "application/octet-stream" : mime);
+                String name = URLUtil.guessFileName(url, cdh != null ? cdh : cd, mt);
+                if (!name.contains(".")) {
+                    name = name + (mt.startsWith("video/") ? ".mp4" : "");
+                }
+                ContentValues cv = new ContentValues();
+                cv.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
+                cv.put(MediaStore.MediaColumns.MIME_TYPE, mt);
+                cv.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+                cv.put(MediaStore.MediaColumns.IS_PENDING, 1);
+                uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
+                if (uri == null) {
+                    throw new Exception("no pude crear el archivo en Descargas");
+                }
+                try (InputStream in = c.getInputStream(); OutputStream out = getContentResolver().openOutputStream(uri)) {
+                    byte[] buf = new byte[65536];
+                    int n;
+                    while ((n = in.read(buf)) > 0) {
+                        out.write(buf, 0, n);
+                    }
+                }
+                c.disconnect();
+                ContentValues done = new ContentValues();
+                done.put(MediaStore.MediaColumns.IS_PENDING, 0);
+                getContentResolver().update(uri, done, null, null);
+                toastUi("Guardado en Descargas: " + name);
+            } catch (Exception e) {
+                try {
+                    if (uri != null) {
+                        getContentResolver().delete(uri, null, null);
+                    }
+                } catch (Exception ignore) {
+                }
+                toastUi("No pude descargar: " + e.getMessage());
+            }
+        }).start();
+    }
+
+    private void startDownloadLegacy(String url, String cd, String mime) {
             try {
                 String name = URLUtil.guessFileName(url, cd, mime);
                 DownloadManager.Request r = new DownloadManager.Request(Uri.parse(url));
                 r.setTitle(name);
+                String ck = cookieFor(url);
+                if (!ck.isEmpty()) {
+                    r.addRequestHeader("Cookie", ck);   // el servidor pide sesión: sin esto la descarga daría error 401
+                }
                 r.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
                 r.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, name);
                 ((DownloadManager) getSystemService(DOWNLOAD_SERVICE)).enqueue(r);
@@ -236,7 +434,7 @@ public class MainActivity extends Activity {
         /** Aviso del sistema (cuando termina un análisis o un render con la app en segundo plano). */
         @JavascriptInterface
         public void notifyUser(final String title, final String text) {
-            ui.post(() -> showNoti(title, text));
+            // v6.15: los avisos de fondo los manda NotifService (así no salen repetidos).
         }
 
         @JavascriptInterface
@@ -314,6 +512,7 @@ public class MainActivity extends Activity {
         panel.addView(msg);
 
         TextView cmd = new TextView(this);
+        cmdView = cmd;
         cmd.setText(CMD);
         cmd.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
         cmd.setTextColor(Color.parseColor("#5cc8ff"));
@@ -333,6 +532,11 @@ public class MainActivity extends Activity {
         bTermux = makeButton("Abrir Termux", "#131a30", Color.WHITE);
         bTermux.setOnClickListener(v -> openTermux());
         panel.addView(bTermux);
+
+        Button bServer = makeButton("Dirección del servidor", "#131a30", Color.WHITE);
+        bServer.setOnClickListener(v -> askServer());
+        panel.addView(bServer);
+        updatePanelMode();
 
         Button retry = makeButton("Reintentar", "#131a30", Color.WHITE);
         retry.setOnClickListener(v -> {
@@ -385,16 +589,32 @@ public class MainActivity extends Activity {
             boolean ok = false;
             try {
                 HttpURLConnection c = (HttpURLConnection) new URL(BASE + "ping").openConnection();
-                c.setConnectTimeout(700);
-                c.setReadTimeout(900);
+                c.setConnectTimeout(remote ? 5000 : 700);
+                c.setReadTimeout(remote ? 6000 : 900);
                 ok = c.getResponseCode() == 200;
                 c.disconnect();
             } catch (Exception e) {
                 ok = false;
             }
             final boolean up = ok;
+            String np = null;
+            if (!ok && !pointerUrl.isEmpty() && System.currentTimeMillis() - lastPointer > 15000) {
+                lastPointer = System.currentTimeMillis();
+                np = fetchPointer();
+            }
+            final String fnp = np;
             ui.post(() -> {
                 checking = false;
+                if (fnp != null && !(fnp + "/").equals(BASE)) {
+                    // el administrador cambió la dirección: la app la sigue sola
+                    prefs.edit().putString("server_url", fnp).apply();
+                    applyServer(fnp);
+                    updatePanelMode();
+                    pageLoaded = false;
+                    serverUp = false;
+                    downCount = 0;
+                    return;
+                }
                 onCheck(up);
             });
         }).start();
@@ -424,8 +644,14 @@ public class MainActivity extends Activity {
         }
         serverUp = false;
         long secs = (System.currentTimeMillis() - since) / 1000;
-        if (!termuxInstalled()) {
-            showPanel("No encuentro Termux. Instálalo desde F-Droid y sigue la guía de SmClips Móvil.");
+        if (remote) {
+            showPanel("No hay conexión con el servidor de SmClips.\nRevisa tu internet. Si el administrador cambió la dirección, toca «Dirección del servidor». Cuando vuelva, esta pantalla se abre sola.");
+        } else if (!termuxInstalled()) {
+            showPanel("Pega la dirección del servidor que te dio el administrador (botón «Dirección del servidor»).\nSi vas a usar Termux en este celular, instálalo desde F-Droid y sigue la guía de SmClips Móvil.");
+            if (!askedServer) {
+                askedServer = true;
+                askServer();
+            }
         } else {
             showPanel("SmClips está apagado.\nAbre Termux y escribe el comando de abajo para encenderlo. Cuando esté listo, esta pantalla se abre sola.");
         }
@@ -503,6 +729,10 @@ public class MainActivity extends Activity {
             HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
             c.setConnectTimeout(4000);
             c.setReadTimeout(60000);
+            String ck = cookieFor(url);
+            if (!ck.isEmpty()) {
+                c.setRequestProperty("Cookie", ck);
+            }
             String name = (title == null || title.trim().isEmpty() ? "clip" : title.replaceAll("[^A-Za-z0-9 _-]", "").trim());
             if (name.isEmpty()) {
                 name = "clip";
@@ -585,14 +815,39 @@ public class MainActivity extends Activity {
         web.saveState(out);
     }
 
+    private boolean pidioAvisos = false;
+
+    /** v6.15: enciende el servicio que trae los avisos aunque estés en otra app (WhatsApp, etc.). */
+    private void iniciarAvisos() {
+        try {
+            if (Build.VERSION.SDK_INT >= 33 && !pidioAvisos
+                    && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
+                pidioAvisos = true;
+                requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, REQ_NOTI);
+            }
+            Intent svc = new Intent(this, NotifService.class);
+            svc.putExtra("base", BASE);
+            if (Build.VERSION.SDK_INT >= 26) {
+                startForegroundService(svc);
+            } else {
+                startService(svc);
+            }
+        } catch (Exception e) {
+            // si el sistema no lo deja, la app sigue funcionando igual
+        }
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
+        visible = true;
         web.onResume();
+        iniciarAvisos();
     }
 
     @Override
     protected void onPause() {
+        visible = false;
         web.onPause();
         super.onPause();
     }

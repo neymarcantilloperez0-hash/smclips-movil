@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>SmClips · Pro Video Editor</title>
+<link rel="icon" href="/static/smclips_icon192.png">
+<link rel="stylesheet" href="/static/pe.css">
+</head>
+<body>
+<div id="app">
+  <header id="top">
+    <a class="brand" href="/" title="Volver a SmClips"><img src="/static/smclips_icon192.png" alt=""><b>PRO VIDEO <span>EDITOR</span></b></a>
+    <input id="pname" value="Proyecto sin título" spellcheck="false" title="Nombre del proyecto">
+    <nav id="menus"></nav>
+    <span class="grow"></span>
+    <button class="ib" id="bundo" title="Deshacer (Ctrl+Z)"></button>
+    <button class="ib" id="bredo" title="Rehacer (Ctrl+Shift+Z)"></button>
+    <button class="btn ghost" id="bpal" title="Paleta de comandos (Ctrl+K)"></button>
+    <button class="btn ghost" id="bsave" title="Guardar (Ctrl+S)"></button>
+    <button class="btn pri" id="bexp"></button>
+  </header>
+  <main id="work">
+    <section id="left"><div id="ltabs"></div><div id="lbody"></div></section>
+    <section id="center">
+      <div id="stage"><canvas id="cv"></canvas><div id="stagehint"></div></div>
+      <div id="transport"></div>
+    </section>
+    <section id="right"><div id="rhead">Propiedades</div><div id="rbody"></div></section>
+    <section id="tl"></section>
+  </main>
+  <nav id="mtabs"></nav>
+</div>
+<div id="modal" class="hide"></div>
+<div id="toast"></div>
+<input type="file" id="fileinp" multiple hidden accept="video/*,audio/*,image/*,.mkv,.avi,.cube">
+<input type="file" id="projinp" hidden accept=".json,.pvep">
+<script src="/static/pe_a.js"></script>
+<script src="/static/pe_b.js"></script>
+<script src="/static/pe_c.js"></script>
+</body>
+</html>

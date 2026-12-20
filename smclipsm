@@ -1,0 +1,258 @@
+#!/data/data/com.termux/files/usr/bin/bash
+# smclipsm · comandos de SmClips Móvil (tu app de keys usa «smclips» y el puerto 5000; esta usa el 5050)
+#   smclipsm              enciende SmClips solo en este celular (puerto 5050)
+#   smclipsm publicar     lo enciende Y lo abre a internet con Cloudflare (gratis); te da la dirección para tus usuarios
+#   smclipsm direccion    muestra la dirección pública actual
+#   smclipsm key "Nombre" [días]   crea una key para entrar (sin días = no vence)   ·   smclipsm keys   lista las keys
+#   smclipsm revocar X · activar X · renovar X [días] · borrarkey X     (X = nombre o id de la key)
+#   smclipsm admin        pone/cambia la contraseña del botón «Admin» de la app
+#   smclipsm puntero usuario/repo   la APK encuentra sola la dirección nueva (ver TUTORIAL_TERMUX_CLOUDFLARE.md)
+#   smclipsm autoarranque se publica solo al prender el celular (necesita la app Termux:Boot)
+#   smclipsm anticierre   quita el límite de Android que apaga Termux solo («signal 9»); se hace una vez, guiado
+#   smclipsm stop         apaga todo
+#   smclipsm status       ¿está encendido?
+#   smclipsm log          últimas líneas del registro
+#   smclipsm version      número de versión instalada
+#   smclipsm actualizar   toma el SmClips-Movil...zip más nuevo de Descargas y actualiza (no toca tus datos; queda apagado)
+#   smclipsm volver       regresa a la versión anterior (la copia que se hizo al actualizar)
+#   smclipsm revisar      comprueba que todo esté bien
+#   smclipsm reparar      reinstala la app limpia conservando tus datos   (reparar todo = también borra datos, con copia)
+#   smclipsm update       actualiza yt-dlp (si Kick falla)
+#   smclipsm ayuda        esta lista
+DIR="${SMCLIPS_MOVIL_DIR:-$HOME/smclips_movil}"
+BAK="$HOME/smclips_movil_respaldos"
+export PORT="${PORT:-5050}"
+# SIN_KEY=1 solo desactiva la licencia vieja. Las keys de acceso son las que creas con: smclipsm key "Nombre"
+export SMCLIPS_SIN_KEY="${SMCLIPS_SIN_KEY:-1}"
+up() { python - <<PY 2>/dev/null
+import urllib.request as u
+try: u.urlopen("http://127.0.0.1:$PORT/ping", timeout=1); print("1")
+except Exception: print("0")
+PY
+}
+ver() { grep -m1 '^VERSION' "$DIR/pc_backend.py" 2>/dev/null | sed 's/[^0-9.]//g'; }
+ADMINF="$HOME/.smclipsm_admin"      # contraseña del botón Admin (fuera de la carpeta de datos, para que no entre en copias)
+PUNF="$HOME/.smclipsm_puntero"      # repositorio de GitHub donde se guarda la dirección actual
+apagar_tunel() { pkill -f "cloudflared tunnel" >/dev/null 2>&1; rm -f "$DIR/data/tunnel_url.txt"; }
+matar_servidor() { pkill -f "vigilante.sh" >/dev/null 2>&1; pkill -f "smclips_movil/clip.py" >/dev/null 2>&1; }
+apagar() { matar_servidor; apagar_tunel; sleep 1; }
+escribir_vigilante() {   # si Android mata el servidor (signal 9) lo vuelve a encender solo; si lo apagas tú (o se apaga por inactividad) no insiste
+  mkdir -p "$DIR/data"
+  cat > "$DIR/data/vigilante.sh" <<'VIG'
+#!/data/data/com.termux/files/usr/bin/bash
+D="$1"; cd "$D" || exit 1
+while true; do
+  python "$D/clip.py" >> "$D/data/server.log" 2>&1
+  rc=$?
+  case "$rc" in 0|130|143) break ;; esac
+  echo "[$(date +%H:%M:%S)] SmClips se cerró solo (código $rc, Android lo mató); lo enciendo otra vez en 3 s" >> "$D/data/server.log"
+  sleep 3
+done
+VIG
+  chmod +x "$DIR/data/vigilante.sh"
+}
+tunel_url() { cat "$DIR/data/tunnel_url.txt" 2>/dev/null; }
+tunel_vivo() { pgrep -f "cloudflared tunnel" >/dev/null 2>&1; }
+cargar_admin() { [ -s "$ADMINF" ] && export SMCLIPS_ADMIN_PASS="$(cat "$ADMINF")"; return 0; }
+keycli() { python "$DIR/keys_cli.py" "$@"; }
+poner_admin() {
+  local a b
+  while true; do
+    printf "Inventa tu CONTRASEÑA DE ADMIN (mínimo 8 caracteres, sin comillas): "; read -r -s a; echo
+    case "$a" in *\"*|*\'*|*\\*) echo "Sin comillas ni barra invertida. Otra vez."; continue;; esac
+    [ "${#a}" -ge 8 ] || { echo "Muy corta (mínimo 8)."; continue; }
+    printf "Repítela: "; read -r -s b; echo
+    [ "$a" = "$b" ] && break || echo "No coinciden. Otra vez."
+  done
+  ( umask 077; printf '%s' "$a" > "$ADMINF" )
+  echo "✅ Contraseña de admin guardada. Es la que pide el botón «Admin» de la app."
+}
+subir_puntero() {   # $1 = dirección pública; la deja en tu repositorio de GitHub para que la APK la encuentre sola
+  [ -s "$PUNF" ] || return 0
+  local repo P; repo="$(cat "$PUNF")"; P="$HOME/smclips_puntero"
+  if [ ! -d "$P/.git" ]; then git clone -q "https://github.com/$repo.git" "$P" >/dev/null 2>&1 || { echo "  ✘ No pude clonar $repo (¿existe y es público?)"; return 0; }; fi
+  if ( cd "$P" && git pull -q --rebase >/dev/null 2>&1; printf '%s\n' "$1" > direccion.txt && git add direccion.txt \
+       && { git diff --cached --quiet || git -c user.name=SmClips -c user.email=smclips@users.noreply.github.com commit -q -m "direccion"; } && git push -q ) >/dev/null 2>&1; then
+    echo "  ✔ Dirección subida a GitHub: la APK la encuentra sola."
+  else
+    echo "  ✘ No pude subir la dirección a GitHub (falta el permiso/token). Mira TUTORIAL_TERMUX_CLOUDFLARE.md, paso del puntero."
+  fi
+}
+zip_nuevo() {
+  for d in "$HOME/storage/downloads" "$HOME/storage/shared/Download" "/sdcard/Download"; do
+    [ -d "$d" ] || continue
+    z="$(ls -t "$d"/SmClips-Movil*.zip "$d"/smclips_movil*.zip 2>/dev/null | head -n1)"
+    [ -n "$z" ] && { echo "$z"; return; }
+  done
+}
+sacar_zip() {   # $1 = zip, $2 = carpeta destino -> deja la carpeta con app/ dentro
+  python - "$1" "$2" <<'PY'
+import sys, zipfile
+zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])
+PY
+}
+copiar_app() {  # $1 = carpeta "app" nueva; copia todo menos data/
+  mkdir -p "$DIR"
+  for f in "$1"/*; do
+    n="$(basename "$f")"; [ "$n" = "data" ] && continue
+    rm -rf "$DIR/$n"; cp -r "$f" "$DIR/$n"
+  done
+  mkdir -p "$DIR/data"
+}
+preparar() {    # $1 = zip -> imprime la ruta de la carpeta app nueva
+  T="$HOME/.smclipsm_tmp"; rm -rf "$T"; mkdir -p "$T"
+  sacar_zip "$1" "$T" || return 1
+  A="$(find "$T" -type d -name app -path '*smclips_movil*' | head -n1)"
+  [ -z "$A" ] && A="$(find "$T" -type d -name app | head -n1)"
+  [ -n "$A" ] && [ -f "$A/clip.py" ] && echo "$A"
+}
+nuevo_bin() {   # copia el script nuevo si el zip lo trae
+  S="$(dirname "$1")/../smclipsm"; [ -f "$S" ] || S="$(dirname "$1")/smclipsm"
+  [ -f "$S" ] && cp -f "$S" "${PREFIX:-$HOME/.local}/bin/smclipsm.nuevo" && mv -f "${PREFIX:-$HOME/.local}/bin/smclipsm.nuevo" "${PREFIX:-$HOME/.local}/bin/smclipsm" && chmod +x "${PREFIX:-$HOME/.local}/bin/smclipsm"
+}
+respaldo_app() { mkdir -p "$BAK"; tar czf "$BAK/app-$(date +%Y%m%d-%H%M%S)-v$(ver).tar.gz" -C "$DIR" --exclude=data . 2>/dev/null; ls -t "$BAK"/app-*.tar.gz 2>/dev/null | tail -n +4 | xargs -r rm -f; }
+case "${1:-servidor}" in
+  servidor|start|"")
+    cd "$DIR" 2>/dev/null || { echo "No encuentro $DIR. Corre instalar.sh otra vez."; exit 1; }
+    if [ "$(up)" = "1" ]; then echo "SmClips Móvil ya está encendido (puerto $PORT)."; exit 0; fi
+    command -v termux-wake-lock >/dev/null 2>&1 && termux-wake-lock
+    mkdir -p "$DIR/data"; cargar_admin
+    echo "SmClips Móvil $(ver) encendido. Déjalo corriendo; para apagar: smclipsm stop"
+    escribir_vigilante
+    exec bash "$DIR/data/vigilante.sh" "$DIR" ;;
+  anticierre|antikill)
+    echo "Android 12 o más apaga los procesos de Termux cuando hay muchos (sale «Process completed (signal 9)»)."
+    echo "Esto quita ese límite. Se hace UNA vez, desde el celular, necesita estar en Wi-Fi."
+    echo
+    echo "PRIMERO, en Ajustes del celular:"
+    echo "  1) Opciones de desarrollador (si no sale: Acerca del teléfono → toca 7 veces «Número de compilación»)."
+    echo "  2) Activa «Depuración inalámbrica» y entra a ella."
+    echo "  3) Toca «Vincular dispositivo con código de vinculación»: verás un CÓDIGO de 6 números y una dirección con PUERTO."
+    echo "  4) Esa ventana tiene que seguir abierta: usa la vista dividida o la ventana flotante para tener Termux al lado."
+    echo
+    command -v adb >/dev/null 2>&1 || { echo "Instalando adb…"; pkg install -y android-tools; }
+    command -v adb >/dev/null 2>&1 || { echo "No pude instalar adb. Prueba: pkg update && pkg install android-tools"; exit 1; }
+    printf "Puerto de la ventana de vinculación (los números después de los dos puntos): "; read PP
+    printf "Código de 6 números: "; read CC
+    adb pair "localhost:$PP" "$CC" || { echo "No se pudo vincular. Revisa puerto y código (cambian cada vez) e inténtalo otra vez."; exit 1; }
+    echo
+    echo "Ahora cierra esa ventana. En la pantalla principal de «Depuración inalámbrica» mira «Dirección IP y puerto»."
+    printf "Puerto de esa pantalla (números después de los dos puntos): "; read CP
+    adb connect "localhost:$CP" || { echo "No conectó."; exit 1; }
+    adb shell "/system/bin/device_config set_sync_disabled_for_tests persistent" >/dev/null 2>&1
+    adb shell "/system/bin/device_config put activity_manager max_phantom_processes 2147483647" >/dev/null 2>&1
+    adb shell settings put global settings_enable_monitor_phantom_procs false >/dev/null 2>&1
+    adb disconnect >/dev/null 2>&1
+    echo
+    echo "✔ Listo. Reinicia el celular una vez."
+    echo "Además: Ajustes → Aplicaciones → Termux → Batería → «Sin restricciones»; y en Termux deja la notificación con «wake lock held»."
+    echo "Puedes volver a apagar la Depuración inalámbrica." ;;
+  stop)
+    apagar_tunel
+    if pgrep -f "smclips_movil/clip.py|vigilante.sh" >/dev/null 2>&1; then matar_servidor; echo "SmClips Móvil apagado."; else echo "No estaba encendido."; fi ;;
+  status)
+    [ "$(up)" = "1" ] && echo "SmClips Móvil $(ver): encendido (http://127.0.0.1:$PORT)" || echo "SmClips Móvil $(ver): apagado"
+    if tunel_vivo && [ -n "$(tunel_url)" ]; then echo "Dirección pública: $(tunel_url)"; fi
+    echo "Keys creadas: $(keycli contar 2>/dev/null || echo 0)" ;;
+  version|-v|--version)
+    echo "SmClips Móvil $(ver)" ;;
+  update)
+    pip install -U yt-dlp "yt-dlp[default,curl-cffi]" flask && echo "Listo: yt-dlp actualizado." ;;
+  log)
+    tail -n 60 "$DIR/data/server.log" ;;
+  actualizar)
+    Z="${2:-$(zip_nuevo)}"
+    [ -f "$Z" ] || { echo "No encontré ningún SmClips-Movil...zip en Descargas."; echo "Pasa el ZIP a la carpeta Descargas (si no ves la carpeta corre: termux-setup-storage) y vuelve a probar."; exit 1; }
+    echo "Usando: $Z"; A="$(preparar "$Z")" || { echo "Ese ZIP no parece ser de SmClips Móvil."; exit 1; }
+    ANT="$(ver)"; apagar; respaldo_app
+    copiar_app "$A"; nuevo_bin "$A"; rm -rf "$HOME/.smclipsm_tmp"
+    echo "✅ Actualizado de $ANT a $(ver). Tus clips y ajustes no se tocaron."
+    echo "El servidor quedó APAGADO. Enciéndelo con:  smclipsm"
+    echo "Si algo sale mal:  smclipsm volver" ;;
+  volver)
+    B="$(ls -t "$BAK"/app-*.tar.gz 2>/dev/null | head -n1)"
+    [ -f "$B" ] || { echo "No hay copia anterior guardada."; exit 1; }
+    apagar; for f in "$DIR"/*; do [ "$(basename "$f")" = "data" ] || rm -rf "$f"; done
+    tar xzf "$B" -C "$DIR" && echo "✅ Regresaste a $(ver). Enciende con: smclipsm" ;;
+  reparar)
+    Z="$(zip_nuevo)"; [ -f "$Z" ] || { echo "Necesito el SmClips-Movil...zip en Descargas para reinstalar."; exit 1; }
+    A="$(preparar "$Z")" || { echo "Ese ZIP no parece ser de SmClips Móvil."; exit 1; }
+    apagar; mkdir -p "$BAK"
+    if [ "$2" = "todo" ]; then
+      tar czf "$BAK/datos-$(date +%Y%m%d-%H%M%S).tar.gz" -C "$DIR" data 2>/dev/null && echo "Copia de tus datos en $BAK"
+      rm -rf "$DIR"
+    else
+      for f in "$DIR"/*; do [ "$(basename "$f")" = "data" ] || rm -rf "$f"; done
+    fi
+    copiar_app "$A"; nuevo_bin "$A"; rm -rf "$HOME/.smclipsm_tmp" "$DIR/__pycache__"
+    pip install -q -U flask yt-dlp 2>/dev/null || pip install -q --break-system-packages -U flask yt-dlp 2>/dev/null
+    echo "✅ Reparado ($(ver)). $( [ "$2" = "todo" ] && echo 'Empezaste de cero.' || echo 'Tus datos se conservaron.' ) Enciende con: smclipsm" ;;
+  revisar)
+    ok() { echo "  ✔ $1"; }; mal() { echo "  ✘ $1"; }
+    echo "SmClips Móvil $(ver)"
+    [ -f "$DIR/clip.py" ] && ok "App instalada en $DIR" || mal "No encuentro la app (smclipsm reparar)"
+    command -v ffmpeg >/dev/null && ok "ffmpeg" || mal "Falta ffmpeg → pkg install ffmpeg"
+    python -c "import flask" 2>/dev/null && ok "flask" || mal "Falta flask → pip install flask"
+    python -c "import PIL" 2>/dev/null && ok "Pillow" || mal "Falta Pillow → pkg install python-pillow"
+    command -v yt-dlp >/dev/null && ok "yt-dlp" || mal "Falta yt-dlp → smclipsm update"
+    L="$(df -k "$HOME" | awk 'NR==2{printf "%.1f", $4/1048576}')"; ok "Espacio libre: ${L} GB"
+    [ -d "$HOME/storage" ] && ok "Acceso a Descargas" || mal "Sin acceso a Descargas → termux-setup-storage"
+    [ "$(up)" = "1" ] && ok "Servidor encendido" || echo "  · Servidor apagado (smclipsm para encender)" ;;
+  publicar|publish|online)
+    cd "$DIR" 2>/dev/null || { echo "No encuentro $DIR. Corre instalar.sh otra vez."; exit 1; }
+    command -v cloudflared >/dev/null 2>&1 || { echo "Instalando cloudflared (el túnel gratis de Cloudflare)…"; pkg install -y cloudflared; }
+    command -v cloudflared >/dev/null 2>&1 || { echo "No pude instalar cloudflared. Prueba:  pkg update && pkg install cloudflared"; exit 1; }
+    [ -s "$ADMINF" ] || { echo "Antes de abrirlo a internet hace falta tu contraseña de admin."; poner_admin; }
+    if [ "$(keycli contar)" = "0" ]; then echo "No había ninguna key; creo una para ti:"; keycli crear "Dueño" 0; echo; fi
+    apagar
+    command -v termux-wake-lock >/dev/null 2>&1 && termux-wake-lock
+    mkdir -p "$DIR/data"; cargar_admin
+    export SMCLIPS_SERVIDOR=1 SMCLIPS_PROXY=1
+    escribir_vigilante
+    nohup bash "$DIR/data/vigilante.sh" "$DIR" >/dev/null 2>&1 &
+    printf "Encendiendo SmClips"
+    for i in $(seq 1 40); do [ "$(up)" = "1" ] && break; printf "."; sleep 1; done; echo
+    [ "$(up)" = "1" ] || { echo "No encendió. Mira qué pasó con:  smclipsm log"; exit 1; }
+    : > "$DIR/data/tunnel.log"
+    nohup cloudflared tunnel --no-autoupdate --url "http://127.0.0.1:$PORT" > "$DIR/data/tunnel.log" 2>&1 &
+    printf "Abriendo el túnel de Cloudflare"; U=""
+    for i in $(seq 1 45); do
+      U="$(grep -o 'https://[-a-z0-9]*\.trycloudflare\.com' "$DIR/data/tunnel.log" | grep -v '^https://api\.' | head -n1)"
+      [ -n "$U" ] && break; printf "."; sleep 1
+    done; echo
+    [ -n "$U" ] || { echo "No salió la dirección. Mira:  tail -n 20 $DIR/data/tunnel.log"; exit 1; }
+    echo "$U" > "$DIR/data/tunnel_url.txt"
+    subir_puntero "$U"
+    echo; echo "✅ SmClips está en internet:"; echo "   $U"
+    echo "Tus usuarios entran con esa dirección + su key. Crear keys:  smclipsm key \"Nombre\" 30"
+    echo "Deja Termux abierto y el celular cargando. Para apagar todo:  smclipsm stop" ;;
+  direccion|dirección|url)
+    if tunel_vivo && [ -n "$(tunel_url)" ]; then tunel_url; else echo "No hay dirección pública. Enciéndela con:  smclipsm publicar"; fi ;;
+  key|crear)
+    N="$2"; [ -n "$N" ] || { printf "Nombre del streamer o cliente: "; read -r N; }
+    keycli crear "$N" "${3:-0}" ;;
+  keys|llaves)
+    keycli listar ;;
+  revocar)   keycli revocar "$2" ;;
+  activar)   keycli activar "$2" ;;
+  renovar)   keycli renovar "$2" "${3:-30}" ;;
+  borrarkey) keycli borrar "$2" ;;
+  admin)
+    poner_admin; echo "Si SmClips estaba encendido, apágalo y préndelo otra vez (smclipsm stop · smclipsm publicar) para que la use." ;;
+  puntero)
+    if [ "$2" = "quitar" ]; then rm -f "$PUNF"; echo "Puntero quitado."; exit 0; fi
+    if [ -n "$2" ]; then
+      case "$2" in */*) echo "$2" > "$PUNF"; echo "Guardado: $2";; *) echo "Escríbelo como usuario/repositorio, ej: tuusuario/smclips-direccion"; exit 1;; esac
+    fi
+    [ -s "$PUNF" ] || { echo "Sin puntero. Uso:  smclipsm puntero tuusuario/smclips-direccion"; exit 0; }
+    echo "Pon esta línea en android/app/src/main/res/values/server.xml (pointer_url) o en el cuadro al compilar la APK:"
+    echo "  https://raw.githubusercontent.com/$(cat "$PUNF")/main/direccion.txt" ;;
+  autoarranque)
+    if [ "$2" = "quitar" ]; then rm -f "$HOME/.termux/boot/smclips.sh"; echo "Autoarranque quitado."; exit 0; fi
+    mkdir -p "$HOME/.termux/boot"
+    printf '#!/data/data/com.termux/files/usr/bin/bash\ntermux-wake-lock\nsleep 20\nsmclipsm publicar\n' > "$HOME/.termux/boot/smclips.sh"
+    chmod +x "$HOME/.termux/boot/smclips.sh"
+    echo "Listo. Instala la app «Termux:Boot» (F-Droid) y ábrela una vez; así SmClips se publica solo al prender el celular." ;;
+  *)
+    sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//' ;;
+esac
